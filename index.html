@@ -3,1384 +3,1256 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>袁同学课表 · 广工同学的校园助手</title>
-<meta name="description" content="袁同学课表：面向广东工业大学同学的校园工具。一次登录教务账号，课表、成绩、考试安排全部下载到本机，之后离线可用。密码只保存在你的设备本地，不上传服务器、不写入日志。">
-<meta name="theme-color" content="#2dd4a7">
-<meta property="og:title" content="袁同学课表 · 校园生活，从此更简单">
-<meta property="og:description" content="广工同学的课表 · 成绩 · 考试一站式校园助手，数据只存本机。">
+<title>袁同学课表 · 课表，应该长这样</title>
+<meta name="description" content="袁同学课表：面向广东工业大学、华南农业大学、广州大学同学的校园工具。一次登录教务，课表、成绩、考试安排整理得更好看；密码只留在你的设备本地，教务明细云端不留存。">
+<meta name="theme-color" content="#050506">
+<meta property="og:title" content="袁同学课表 · 课表，应该长这样">
+<meta property="og:description" content="课表 · 成绩 · 考试，装进一个小程序。密码只在本机，教务明细不上云。">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4a7'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='8' width='7' height='4' rx='1.4'/%3E%3Crect x='18' y='8' width='7' height='4' rx='1.4'/%3E%3Crect x='7' y='14' width='18' height='4' rx='1.4'/%3E%3Crect x='7' y='20' width='11' height='4' rx='1.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050506'/%3E%3Cg fill='%23c6ff3d'%3E%3Crect x='7' y='8' width='7' height='4' rx='1.3'/%3E%3Crect x='18' y='8' width='7' height='4' rx='1.3'/%3E%3Crect x='7' y='14' width='18' height='4' rx='1.3'/%3E%3Crect x='7' y='20' width='11' height='4' rx='1.3'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-/* ============================================================
-   袁同学课表 · 官网
-   设计方向：课表格纸（timetable graph paper）
-   纸感底 + 薄荷墨绿 + 编辑体数字，视觉语言全部来自产品本身
-   ============================================================ */
+/* ==========================================================================
+   袁同学课表 · 官网 2026（暗色 / 实验排版 / 强动效）
+   视觉：纯黑底 + 酸性荧光绿 + 工程图网格 + 巨型字与描边字
+   动效：GSAP ScrollTrigger（pin / scrub / stagger）+ Canvas 光点 + 自定义光标
+   ⛔ 动效只做增强：GSAP 挂掉时，所有文案仍然完整可读
+   ========================================================================== */
 
 :root{
-  /* 品牌（与小程序 styles/tokens.wxss 同源） */
-  --mint:#2dd4a7;
-  --mint-deep:#17a884;
-  --mint-dark:#0f7a5f;
-  --mint-tint:#d8f5ec;
-  --mint-wash:#eafaf6;
-  --cyan:#67e8f9;
+  --bg:#f7f5ef;
+  --bg-2:#ffffff;
+  --ink:#12140f;
+  --dim:#6b6f66;
+  --dimmer:#9ca095;
+  --acid:#17a884;
+  --acid-2:#0f7a5f;
+  --mint:#17a884;
+  --line:rgba(18,20,15,.1);
+  --line-2:rgba(18,20,15,.18);
 
-  /* 中性 */
-  --paper:#f6f9f8;
-  --surface:#ffffff;
-  --ink:#14211d;
-  --text:#1f2937;
-  --text-2:#6b7280;
-  --text-3:#9ca3af;
-  --line:#e3e9e7;
-  --line-2:#d7e0dd;
+  --c-blue:#4d8dff;
+  --c-violet:#a06bff;
+  --c-amber:#ffb43d;
+  --c-rose:#ff5c7a;
+  --c-cyan:#2fe0d0;
 
-  /* 课程色（与 utils/timeline.js PALETTE 同源，取前 6 个） */
-  --c-blue:#3b82f6;
-  --c-green:#10b981;
-  --c-amber:#f59e0b;
-  --c-rose:#f43f5e;
-  --c-violet:#8b5cf6;
-  --c-cyan:#06b6d4;
+  --sans:"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,Georgia,serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
 
-  /* 字体 */
-  --sans:"PingFang SC","HarmonyOS Sans SC","MiSans","Source Han Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-  --serif:Georgia,"Times New Roman","Songti SC",serif;
-  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
-
-  --r-sm:10px;
-  --r-md:16px;
-  --r-lg:24px;
-  --r-xl:32px;
-
-  --shadow-1:0 1px 2px rgba(20,33,29,.05), 0 8px 24px -12px rgba(20,33,29,.14);
-  --shadow-2:0 2px 4px rgba(20,33,29,.05), 0 22px 50px -24px rgba(20,33,29,.28);
-  --shadow-mint:0 10px 30px -12px rgba(45,212,167,.55);
-
-  --wrap:1160px;
+  --gut:clamp(16px,3.2vw,54px);
+  --max:1560px;
 }
 
 *,*::before,*::after{box-sizing:border-box}
-
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--bg)}
 body{
-  margin:0;
-  font-family:var(--sans);
-  color:var(--text);
-  background:var(--paper);
-  line-height:1.7;
-  font-size:16px;
-  overflow-x:hidden;
-  /* 课表格纸底纹：横向细线 + 纵向极淡线 */
-  background-image:
-    linear-gradient(rgba(20,33,29,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(20,33,29,.028) 1px, transparent 1px);
-  background-size:100% 32px, 32px 100%;
-  background-position:0 -1px, -1px 0;
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-
-/* 纸纹噪点，叠在最上层 */
-body::after{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:9;
-  opacity:.35;
-  mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-}
-
-h1,h2,h3,h4{margin:0;line-height:1.25;letter-spacing:-.02em;font-weight:700;color:var(--ink)}
-p{margin:0}
-a{color:inherit;text-decoration:none}
-ul{margin:0;padding:0;list-style:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--acid);color:#050506}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:#efece3}
+::-webkit-scrollbar-thumb{background:#c9cdc0;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--acid-2)}
 
-.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px}
-
-/* ---------- 通用小件 ---------- */
-.eyebrow{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:12.5px;font-weight:600;letter-spacing:.06em;
-  color:var(--mint-dark);
-  background:rgba(255,255,255,.75);
-  border:1px solid var(--line-2);
-  border-radius:999px;
-  padding:6px 14px 6px 10px;
-  backdrop-filter:blur(6px);
+/* ---------------- 背景层：网格 / 噪点 / 扫描线 ---------------- */
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(18,20,15,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18,20,15,.045) 1px, transparent 1px);
+  background-size:clamp(48px,6vw,96px) clamp(48px,6vw,96px);
+  mask-image:radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 92%);
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 92%);
 }
-.eyebrow i{
-  width:7px;height:7px;border-radius:50%;background:var(--mint);
-  box-shadow:0 0 0 4px rgba(45,212,167,.18);
-  animation:pulse 2.6s ease-in-out infinite;
+.noise{
+  position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
 }
-@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(45,212,167,.18)}50%{box-shadow:0 0 0 7px rgba(45,212,167,.06)}}
-
-.sec-num{
-  font-family:var(--serif);
-  font-style:italic;
-  font-size:15px;
-  color:var(--mint-deep);
-  letter-spacing:.02em;
+.scan{
+  position:fixed;inset:0;z-index:79;pointer-events:none;opacity:.035;
+  background:repeating-linear-gradient(180deg, rgba(18,20,15,.9) 0 1px, transparent 1px 4px);
 }
 
-.sec-head{max-width:660px;margin-bottom:56px}
-.sec-head h2{font-size:clamp(28px,3.4vw,42px);margin:14px 0 16px}
-.sec-head p{color:var(--text-2);font-size:17px}
+/* ---------------- 自定义光标 ---------------- */
+.cursor{
+  position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  border:1px solid var(--acid);z-index:90;pointer-events:none;
+  background:rgba(23,168,132,.06);transition:width .3s,height .3s,margin .3s,background .3s,opacity .3s;opacity:0;
+}
+.cursor.on{opacity:1}
+.cursor.big{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--acid);border-color:transparent;opacity:.85}
+@media (hover:none),(pointer:coarse){.cursor{display:none}}
 
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  height:52px;padding:0 26px;border-radius:999px;
-  font-weight:600;font-size:15.5px;white-space:nowrap;
-  transition:transform .25s cubic-bezier(.2,.8,.3,1), box-shadow .25s, background .25s, color .25s;
-}
-.btn svg{flex:none}
-.btn-primary{
-  background:var(--mint-deep);color:#fff;
-  box-shadow:var(--shadow-mint);
-}
-.btn-primary:hover{background:var(--mint-dark);transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(23,168,132,.6)}
-.btn-ghost{
-  background:rgba(255,255,255,.7);color:var(--ink);
-  border:1px solid var(--line-2);
-}
-.btn-ghost:hover{background:#fff;border-color:var(--mint);color:var(--mint-dark);transform:translateY(-2px)}
+/* ---------------- 滚动进度 ---------------- */
+.progress{position:fixed;left:0;top:0;height:2px;width:0;background:var(--acid);z-index:95;box-shadow:0 0 18px var(--acid)}
 
-/* 入场动画 */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.3,1),transform .8s cubic-bezier(.2,.8,.3,1);transition-delay:var(--d,0ms)}
-.reveal.in{opacity:1;transform:none}
+/* ---------------- 顶栏 ---------------- */
+.top{
+  position:fixed;left:0;right:0;top:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px var(--gut);font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim);border-bottom:1px solid transparent;transition:background .4s,border-color .4s,color .4s;
+  backdrop-filter:blur(0px);
+}
+.top.solid{background:rgba(247,245,239,.88);border-color:var(--line);backdrop-filter:blur(14px);color:var(--ink)}
+.top-brand{display:flex;align-items:center;gap:10px;color:var(--ink);letter-spacing:.02em;font-family:var(--sans);font-size:13px;font-weight:700;text-transform:none}
+.top-brand i{width:7px;height:7px;border-radius:50%;background:var(--acid);display:block;box-shadow:0 0 12px var(--acid)}
+.top-nav{display:flex;gap:clamp(12px,2.4vw,32px)}
+.top-nav a{position:relative;padding:3px 0;transition:color .3s}
+.top-nav a:hover{color:var(--acid)}
+.top-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--acid);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.top-nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.top-meta{color:var(--dim);white-space:nowrap}
+@media (max-width:820px){.top-nav{display:none}.top-meta{font-size:9px}}
 
-/* ============================================================
-   导航
-   ============================================================ */
-.nav{
-  position:fixed;inset:0 0 auto 0;z-index:60;
-  transition:background .35s, box-shadow .35s, backdrop-filter .35s, border-color .35s;
-  border-bottom:1px solid transparent;
+/* ---------------- 首屏 ---------------- */
+.hero{position:relative;z-index:2;min-height:100svh;padding:clamp(66px,9vh,116px) var(--gut) clamp(34px,6vh,70px);
+  display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.hero-glow{
+  position:absolute;z-index:0;left:50%;top:42%;width:min(1100px,120vw);aspect-ratio:1;transform:translate(-50%,-50%);
+  pointer-events:none;filter:blur(30px);opacity:.5;
+  background:radial-gradient(circle at 50% 50%, rgba(23,168,132,.22), rgba(23,168,132,.05) 42%, transparent 66%);
+  animation:breathe 9s ease-in-out infinite;
 }
-.nav-in{
-  display:flex;align-items:center;gap:32px;
-  height:76px;
-  max-width:var(--wrap);margin:0 auto;padding:0 24px;
+@keyframes breathe{0%,100%{opacity:.36;transform:translate(-50%,-50%) scale(1)}50%{opacity:.62;transform:translate(-50%,-50%) scale(1.08)}}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:var(--max);margin:0 auto}
+.hero-kicker{
+  display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:clamp(14px,2.4vw,28px);
 }
-.nav.solid{
-  background:rgba(246,249,248,.86);
-  backdrop-filter:blur(14px) saturate(1.4);
-  border-bottom-color:var(--line);
-  box-shadow:0 10px 30px -24px rgba(20,33,29,.5);
-}
-.brand{display:flex;align-items:center;gap:11px;flex:none}
-.brand-mark{
-  width:38px;height:38px;border-radius:11px;
-  background:linear-gradient(140deg,var(--mint) 0%,var(--mint-deep) 100%);
-  display:grid;place-items:center;
-  box-shadow:0 6px 16px -6px rgba(45,212,167,.7);
-}
-.brand-mark svg{width:22px;height:22px}
-.brand-txt{display:flex;flex-direction:column;line-height:1.15}
-.brand-txt b{font-size:16.5px;letter-spacing:-.01em}
-.brand-txt span{font-size:11px;color:var(--text-3);letter-spacing:.14em}
+.hero-kicker::before{content:"";width:0;height:1px;background:var(--acid);transition:width 1.2s .3s cubic-bezier(.22,1,.36,1)}
+body.loaded .hero-kicker::before{width:clamp(30px,8vw,120px)}
 
-.nav-links{display:flex;gap:6px;margin-left:auto}
-.nav-links a{
-  font-size:14.5px;color:var(--text-2);font-weight:500;
-  padding:9px 14px;border-radius:999px;
-  transition:color .2s, background .2s;
+/* 巨型标题：三行错位 + 描边字 */
+.hero-title{
+  margin:0;font-family:var(--sans);font-weight:900;line-height:.9;letter-spacing:-.045em;
+  font-size:clamp(46px,12vw,178px);position:relative;z-index:2;
 }
-.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.8)}
-.nav-links a.active{color:var(--mint-dark);background:var(--mint-wash)}
-.nav .btn{height:44px;padding:0 20px;font-size:14.5px}
+.hero-title span{display:block;will-change:transform}
+.hero-title .l1{color:var(--ink)}
+.hero-title .l2{margin-left:clamp(10px,6vw,120px);color:transparent;-webkit-text-stroke:1.4px var(--ink);text-stroke:1.4px var(--ink)}
+.hero-title .l3{margin-left:clamp(-4px,2vw,40px);color:var(--acid);position:relative}
+.hero-title .l3::after{
+  content:"";position:absolute;left:0;bottom:.02em;width:100%;height:.02em;background:var(--acid);opacity:.5;
+}
+.hero-title .l2 em{font-style:normal;color:var(--ink);-webkit-text-stroke:0}
 
-.nav-toggle{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.8);place-items:center}
-.nav-toggle span{display:block;width:17px;height:1.6px;background:var(--ink);border-radius:2px;position:relative}
-.nav-toggle span::before,.nav-toggle span::after{content:"";position:absolute;left:0;width:17px;height:1.6px;background:var(--ink);border-radius:2px}
-.nav-toggle span::before{top:-5.5px}
-.nav-toggle span::after{top:5.5px}
+/* 首屏信息块 */
+.hero-foot{
+  display:flex;flex-direction:column;align-items:flex-start;gap:clamp(18px,2.6vw,32px);
+  margin-top:clamp(22px,3.4vw,44px);max-width:56ch;position:relative;z-index:2;
+}
+.hero-lede{max-width:44ch;font-size:clamp(13px,1.2vw,15px);line-height:1.95;color:var(--dim);margin:0}
+.hero-lede b{color:var(--ink);font-weight:700}
+.hero-facts{display:flex;gap:clamp(18px,2.6vw,42px);flex-wrap:wrap}
+.fact{position:relative;padding-left:14px}
+.fact::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--line-2)}
+.fact b{display:block;font-family:var(--mono);font-size:clamp(24px,2.8vw,38px);line-height:1;color:var(--acid);letter-spacing:-.02em}
+.fact span{display:block;margin-top:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dimmer)}
 
-/* ============================================================
-   Hero
-   ============================================================ */
-.hero{position:relative;padding:150px 0 96px;overflow:hidden}
-.hero::before{
-  content:"";position:absolute;z-index:-1;
-  width:900px;height:900px;top:-360px;right:-260px;
-  background:
-    radial-gradient(circle at 30% 30%, rgba(45,212,167,.30), transparent 62%),
-    radial-gradient(circle at 70% 62%, rgba(103,232,249,.28), transparent 60%);
-  filter:blur(14px);
-  animation:drift 22s ease-in-out infinite alternate;
-}
-.hero::after{
-  content:"";position:absolute;z-index:-1;left:-320px;bottom:-420px;
-  width:760px;height:760px;
-  background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.9), transparent 66%);
-}
-@keyframes drift{
-  from{transform:translate3d(0,0,0) scale(1)}
-  to{transform:translate3d(-40px,26px,0) scale(1.08)}
-}
+/* 滚动提示 */
+.scroll-hint{position:absolute;left:var(--gut);bottom:clamp(14px,2.6vh,26px);z-index:4;display:none;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:var(--dimmer);writing-mode:vertical-rl}
+.scroll-hint::after{content:"";width:1px;height:clamp(28px,7vh,70px);background:linear-gradient(var(--acid),transparent);animation:drop 2.2s ease-in-out infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-.hero-grid{
-  display:grid;grid-template-columns:minmax(0,1fr) 400px;
-  gap:64px;align-items:center;
+/* ---------------- 手机（3D 悬浮） ---------------- */
+.phone-wrap{
+  position:absolute;z-index:3;right:clamp(20px,6.5vw,132px);top:clamp(132px,20vh,214px);
+  width:clamp(246px,23.5vw,340px);perspective:1600px;pointer-events:none;
 }
-.hero h1{
-  font-size:clamp(38px,5.4vw,68px);
-  line-height:1.12;letter-spacing:-.035em;
-  margin:22px 0 22px;
-}
-.hero h1 .hl{position:relative;display:inline-block;color:var(--mint-deep)}
-.hero h1 .hl svg{
-  position:absolute;left:-2%;bottom:-.14em;width:104%;height:.34em;overflow:visible;
-}
-.hero h1 .hl path{
-  fill:none;stroke:var(--mint);stroke-width:5;stroke-linecap:round;
-  stroke-dasharray:420;stroke-dashoffset:420;
-  animation:draw 1.1s .55s cubic-bezier(.2,.8,.3,1) forwards;
-}
-@keyframes draw{to{stroke-dashoffset:0}}
-
-.hero-sub{font-size:17.5px;color:var(--text-2);max-width:490px}
-.hero-sub b{color:var(--ink);font-weight:600}
-.hero-cta{display:flex;gap:14px;margin:34px 0 22px;flex-wrap:wrap}
-.hero-note{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text-2)}
-.hero-note svg{flex:none;color:var(--mint-deep)}
-
-/* ---------- 手机仿真 ---------- */
-.phone-stage{position:relative;display:grid;place-items:center}
 .phone{
-  position:relative;width:352px;height:718px;
-  background:linear-gradient(165deg,#243530,#101a17);
-  border-radius:46px;
-  padding:11px;
-  box-shadow:var(--shadow-2), 0 0 0 1px rgba(255,255,255,.08) inset;
-  z-index:2;
+  position:relative;aspect-ratio:376/760;border-radius:clamp(26px,3vw,44px);
+  background:linear-gradient(168deg,#191a17,#0b0c0a 62%);
+  padding:clamp(5px,.7vw,9px);
+  box-shadow:0 0 0 1px rgba(18,20,15,.12), 0 0 60px -10px rgba(23,168,132,.28), 0 60px 120px -50px rgba(0,0,0,.95);
+  transform:rotateY(-22deg) rotateX(9deg) rotateZ(-2deg);
+  transform-style:preserve-3d;will-change:transform;
 }
-.phone-screen{
-  position:relative;height:100%;border-radius:36px;overflow:hidden;
-  background:var(--paper);
-  display:flex;flex-direction:column;
-}
-/* 状态栏 */
-.statusbar{
-  flex:none;display:flex;align-items:center;justify-content:space-between;
-  padding:12px 22px 4px;font-size:12.5px;font-weight:600;color:var(--ink);
-  font-family:var(--mono);letter-spacing:-.02em;
-}
-.statusbar .dots{display:flex;gap:3px;align-items:center}
-.statusbar .dots i{width:3.5px;height:3.5px;border-radius:50%;background:var(--ink);opacity:.75}
-.statusbar .bat{width:19px;height:9.5px;border:1.4px solid var(--ink);border-radius:3px;position:relative;opacity:.75}
-.statusbar .bat::after{content:"";position:absolute;inset:1.6px;right:6px;background:var(--ink);border-radius:1px}
-
-/* 小程序导航条 */
-.mp-nav{
-  flex:none;display:flex;align-items:center;justify-content:space-between;
-  padding:6px 20px 12px;border-bottom:1px solid var(--line);
-  background:rgba(255,255,255,.72);
-}
-.mp-nav h3{font-size:16.5px}
-.mp-nav .caps{
-  display:flex;gap:5px;
-}
-.mp-nav .caps span{
-  font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;
-  background:var(--mint-wash);color:var(--mint-dark);
-}
-.mp-nav .caps span.off{background:#f1f4f3;color:var(--text-3)}
-
+.phone::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),transparent 46%)}
+.screen{position:relative;width:100%;height:100%;border-radius:clamp(22px,2.6vw,38px);overflow:hidden;background:#f7f5f0;
+  display:flex;flex-direction:column;transform:translateZ(1px);color:#141512}
+.notch{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:34%;height:clamp(14px,1.8vw,22px);border-radius:99px;background:#0b0c0a;z-index:3}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:clamp(8px,1.2vw,14px) clamp(12px,1.6vw,22px) 0;font-family:var(--mono);font-size:clamp(7px,.85vw,11px);color:#3c3d38;z-index:2}
+.sb .dots{display:flex;gap:2px;align-items:center}
+.sb .dots i{width:3.5px;height:3.5px;border-radius:50%;background:#3c3d38;display:block}
+.sb .bat{width:clamp(12px,1.4vw,18px);height:clamp(6px,.75vw,9px);border:1px solid #3c3d38;border-radius:2px;position:relative;margin-left:4px}
+.sb .bat::before{content:"";position:absolute;inset:1px;right:4px;background:#3c3d38;border-radius:1px}
+.mp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:clamp(8px,1.4vw,16px) clamp(12px,1.6vw,22px) clamp(4px,.8vw,10px)}
+.mp-head h3{font-family:var(--serif);font-size:clamp(13px,1.7vw,23px);margin:0;letter-spacing:-.01em}
+.mp-pills{display:flex;gap:4px}
+.mp-pills span{font-size:clamp(7px,.8vw,10.5px);padding:2px 6px;border-radius:99px;border:1px solid #d9d6cd;color:#6d6c65}
+.mp-pills span.on{background:#e8f7ef;border-color:transparent;color:#0f7a5f;font-weight:600}
 .mp-body{flex:1;overflow:hidden;position:relative}
-.view{position:absolute;inset:0;padding:14px 14px 0;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .4s,transform .4s,visibility .4s}
-.view.on{opacity:1;visibility:visible;transform:none}
-
-/* ---- 时间线视图 ---- */
-.day-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
-.day-head b{font-size:19px;letter-spacing:-.02em}
-.day-head span{font-size:12px;color:var(--text-3)}
-.day-head .now{
-  margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:600;
-  color:var(--mint-dark);background:var(--mint-tint);padding:3px 9px;border-radius:999px;
-}
-.folded{
-  display:flex;align-items:center;gap:7px;
-  font-size:11.5px;color:var(--text-3);font-weight:600;
-  padding:8px 12px;border-radius:12px;background:#f1f4f3;margin-bottom:11px;
-}
-.folded svg{color:var(--text-3)}
-
-.ev{
-  position:relative;display:flex;gap:11px;
-  background:#fff;border:1px solid var(--line);
-  border-radius:16px;padding:12px 13px;margin-bottom:10px;
-  box-shadow:0 1px 2px rgba(20,33,29,.04),0 8px 18px -16px rgba(20,33,29,.5);
-}
-.ev .bar{flex:none;width:4px;border-radius:4px;background:var(--c-blue)}
-.ev .main{min-width:0;flex:1}
-.ev .row1{display:flex;align-items:center;gap:8px}
-.ev .times{display:flex;align-items:center;gap:5px;flex:none}
-.cap{
-  font-family:var(--mono);font-size:10.5px;font-weight:700;
-  padding:2.5px 7px;border-radius:7px;letter-spacing:-.02em;
-}
-.cap.start{background:#dbeafe;color:#1d4ed8}
-.cap.end{background:#f1f4f3;color:#6b7280}
-.cap.all{background:#e8f1fe;color:#1d4ed8}
-.ev .tag{
-  margin-left:auto;flex:none;
-  font-size:10px;font-weight:700;padding:2.5px 8px;border-radius:999px;
-}
-.tag.course{background:#feecef;color:#f43f5e}
-.tag.manual{background:#f3effe;color:#8b5cf6}
-.ev .name{
-  font-size:14.5px;font-weight:600;margin-top:6px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);
-}
-.ev .meta{display:flex;align-items:center;gap:12px;margin-top:4px;font-size:11.5px;color:var(--text-2)}
-.ev .meta .loc{display:inline-flex;align-items:center;gap:3px;color:#b6c0cc}
-.ev .meta .loc svg{width:11px;height:11px}
-.ev.next .meta .loc{color:var(--mint-deep);font-weight:700}
-.ev.next{box-shadow:0 1px 2px rgba(20,33,29,.04),0 0 0 1.5px rgba(45,212,167,.4),0 12px 22px -18px rgba(45,212,167,.9)}
-.ev.done{background:#fbfcfc;border-color:#eef1f0}
-.ev.done .bar{background:#d1d5db}
-.ev.done .cap.start,.ev.done .cap.end{background:#f3f4f6;color:#9ca3af}
-.ev.done .tag{background:#f3f4f6;color:#9ca3af}
-.ev.done .name{color:#9ca3af}
-
-/* ---- 周程视图 ---- */
-.tt-head{display:flex;align-items:center;gap:6px;margin-bottom:9px}
-.tt-head .wk{
-  font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px;
-  background:var(--mint-wash);color:var(--mint-dark);padding:5px 10px;border-radius:9px;
-}
-.tt-head .wk svg{opacity:.7}
-.tt-head .hint{margin-left:auto;font-size:10px;color:var(--text-3)}
-.tt{
-  position:relative;display:grid;
-  grid-template-columns:32px repeat(5,1fr);
-  height:462px;
-  border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;
-}
-.tt .axis{position:relative;border-right:1px solid var(--line);background:#fbfcfc}
-.tt .axis span{
-  position:absolute;right:3px;transform:translateY(-50%);
-  font-family:var(--mono);font-size:7.6px;color:var(--text-3);letter-spacing:-.03em;
-}
-.tt .col{position:relative;border-right:1px solid var(--line)}
-.tt .col:last-child{border-right:0}
-.tt .col .hline{position:absolute;left:0;right:0;height:1px;background:var(--line)}
-.tt .col.today{background:#e3e7ed;box-shadow:inset 2px 0 0 #b6c0cc, inset -2px 0 0 #b6c0cc}
-.tt .block{
-  position:absolute;left:2.5px;right:2.5px;
-  border-radius:8px;padding:3px 4px;overflow:hidden;
-  border-left:3px solid var(--c-blue);
-  background:rgba(59,130,246,.10);
-  font-size:8.6px;line-height:1.3;color:#1e3a5f;font-weight:600;
-}
-.tt .block i{display:block;font-style:normal;font-weight:500;font-size:7.4px;opacity:.78;margin-top:1px}
-.tt .block.b{--c-blue:#10b981;background:rgba(16,185,129,.11);border-left-color:#10b981;color:#065f46}
-.tt .block.c{--c-blue:#f59e0b;background:rgba(245,158,11,.13);border-left-color:#f59e0b;color:#8a5a08}
-.tt .block.d{background:rgba(139,92,246,.11);border-left-color:#8b5cf6;color:#5b3ba8}
-.tt .block.e{background:rgba(6,182,212,.12);border-left-color:#06b6d4;color:#0a6b7d}
-.tt .nowline{
-  position:absolute;left:32px;right:0;height:2px;background:#ef4444;z-index:4;
-}
-.tt .nowline::before{
-  content:"";position:absolute;left:0;top:-2.5px;width:7px;height:7px;border-radius:50%;
-  background:#ef4444;
-}
-.tt-labels{
-  display:grid;grid-template-columns:32px repeat(5,1fr);
-  font-size:9px;color:var(--text-3);text-align:center;margin-top:7px;
-}
-.tt-labels b{display:block;font-size:10px;color:var(--text);font-weight:700;font-family:var(--mono)}
-.tt-labels .t{color:var(--mint-deep)}
-.tt-labels .t b{color:var(--mint-deep)}
-
-/* ---- 成绩视图（备用，暂未启用 ---- */
-
-/* 底部 tab bar */
-.tabbar{
-  flex:none;display:grid;grid-template-columns:repeat(4,1fr);
-  border-top:1px solid var(--line);background:rgba(255,255,255,.9);
-  padding:8px 0 16px;
-}
-.tabbar div{display:grid;place-items:center;gap:3px;font-size:9.5px;color:var(--text-3);font-weight:600}
-.tabbar div.on{color:var(--mint-deep)}
-.tabbar svg{width:19px;height:19px}
-
-/* 手机两侧浮动卡片 */
-.float{
-  position:absolute;z-index:3;
-  background:rgba(255,255,255,.92);
-  border:1px solid var(--line);
-  border-radius:16px;padding:11px 14px;
-  box-shadow:var(--shadow-1);
-  backdrop-filter:blur(8px);
-  font-size:12px;
-}
-.float b{display:block;font-size:17px;letter-spacing:-.02em;font-family:var(--mono);color:var(--ink)}
-.float span{color:var(--text-2);font-size:11px}
-.float.f1{top:78px;left:-58px;animation:bob 5.5s ease-in-out infinite}
-.float.f2{bottom:132px;right:-52px;animation:bob 6.5s .8s ease-in-out infinite}
-.float.f3{bottom:16px;left:-52px;animation:bob 7s 1.6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-
-/* ============================================================
-   数字条
-   ============================================================ */
-.stats{
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  background:rgba(255,255,255,.55);
-}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
-.stat{padding:34px 26px;border-right:1px dashed var(--line-2)}
-.stat:last-child{border-right:0}
-.stat b{
-  display:block;font-family:var(--serif);font-style:italic;
-  font-size:40px;line-height:1;color:var(--ink);letter-spacing:-.02em;
-}
-.stat b em{font-style:italic;font-size:20px;color:var(--mint-deep);margin-left:2px}
-.stat p{font-size:14px;color:var(--text-2);margin-top:10px}
-.stat p b{display:inline;font-family:var(--sans);font-style:normal;font-size:14px;color:var(--ink)}
-
-/* ============================================================
-   功能 Bento
-   ============================================================ */
-.sec{padding:104px 0}
-.sec.alt{background:rgba(255,255,255,.5);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
-.card{
-  position:relative;background:var(--surface);
-  border:1px solid var(--line);border-radius:var(--r-lg);
-  padding:28px;overflow:hidden;
-  transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s,border-color .35s;
-}
-.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-1);border-color:var(--line-2)}
-.card h3{font-size:19px;margin-bottom:9px}
-.card p{font-size:14.5px;color:var(--text-2)}
-.card .ico{
-  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
-  background:var(--mint-wash);color:var(--mint-deep);margin-bottom:18px;
-}
-.card .ico svg{width:23px;height:23px}
-.span3{grid-column:span 3}
-.span2{grid-column:span 2}
-.span4{grid-column:span 4}
-.span6{grid-column:span 6}
-
-.card-feature{background:linear-gradient(160deg,#fff 0%,var(--mint-wash) 100%)}
-
-/* 功能卡内的小型课表插画 */
-.mini-tt{
-  margin-top:20px;display:grid;grid-template-columns:26px repeat(5,1fr);
-  height:158px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;
-}
-.mini-tt .a{position:relative;border-right:1px solid var(--line);background:#fbfcfc}
-.mini-tt .a span{position:absolute;right:3px;transform:translateY(-50%);font-family:var(--mono);font-size:7.2px;color:var(--text-3);letter-spacing:-.03em}
-.mini-tt .c{position:relative;border-right:1px solid var(--line)}
-.mini-tt .c:last-child{border-right:0}
-.mini-tt .c .h{position:absolute;left:0;right:0;height:1px;background:var(--line)}
-.mini-tt .c.today{background:#e3e7ed}
-.mini-tt .blk{position:absolute;left:2.5px;right:2.5px;border-radius:6px;border-left:3px solid var(--c-blue);background:rgba(59,130,246,.12)}
-
-/* 成绩柱状图 */
-.gpa-chart{
-  margin-top:22px;display:flex;align-items:flex-end;gap:12px;height:112px;
-  padding-top:8px;border-bottom:1px dashed var(--line-2);
-}
-.gpa-chart .bar{flex:1;position:relative;border-radius:7px 7px 0 0;background:linear-gradient(180deg,var(--mint) 0%,var(--mint-tint) 100%);min-height:12px}
-.gpa-chart .bar span{
-  position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:10px;color:var(--text-3);white-space:nowrap;
-}
-.gpa-chart .bar b{
-  position:absolute;top:-19px;left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--mint-dark);
-}
-
-/* 倒计时列表 */
-.exam-list{margin-top:20px;display:grid;gap:9px}
-.exam-list li{
-  display:flex;align-items:center;gap:12px;
-  padding:11px 14px;border-radius:13px;background:var(--paper);
-  border:1px solid var(--line);
-}
-.exam-list .d{
-  flex:none;width:44px;text-align:center;font-family:var(--mono);
-  font-size:10px;color:var(--text-3);line-height:1.2;
-}
-.exam-list .d b{display:block;font-size:16px;color:var(--ink)}
-.exam-list .n{font-size:13.5px;font-weight:600;color:var(--ink)}
-.exam-list .n i{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:var(--text-2);margin-top:1px}
-.exam-list .cd{
-  margin-left:auto;flex:none;font-size:11px;font-weight:700;font-family:var(--mono);
-  color:#b45309;background:#fef3c7;padding:4px 9px;border-radius:999px;
-}
-.exam-list .cd.soon{color:#dc2626;background:#fee2e2}
-
-/* 教务扩展图标墙 */
-.chipwall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
-.chipwall div{
-  display:grid;place-items:center;gap:7px;padding:15px 6px;
-  border-radius:14px;background:var(--paper);border:1px solid var(--line);
-  font-size:11.5px;color:var(--text-2);text-align:center;font-weight:600;
-  transition:background .25s,color .25s,border-color .25s;
-}
-.chipwall div:hover{background:var(--mint-wash);border-color:var(--mint-tint);color:var(--mint-dark)}
-.chipwall svg{width:20px;height:20px;color:var(--mint-deep)}
-
-/* ============================================================
-   三步
-   ============================================================ */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
-.step{
-  position:relative;padding:30px 26px 26px;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-}
-.step::before{
-  counter-increment:s;content:counter(s,decimal-leading-zero);
-  font-family:var(--serif);font-style:italic;font-size:34px;
-  color:var(--mint);opacity:.55;line-height:1;
-}
-.step h3{font-size:17.5px;margin:16px 0 9px}
-.step p{font-size:14.5px;color:var(--text-2)}
-.step .conn{
-  position:absolute;top:50%;right:-11px;width:22px;height:22px;
-  display:grid;place-items:center;color:var(--mint);background:var(--paper);border-radius:50%;
-}
-.step:last-child .conn{display:none}
-
-/* ============================================================
-   隐私（深色）
-   ============================================================ */
-.dark{
-  background:#0f1a17;color:#c8d6d2;position:relative;overflow:hidden;
-  padding:104px 0;
-}
-.dark::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:
-    radial-gradient(760px 420px at 12% 0%, rgba(45,212,167,.16), transparent 68%),
-    radial-gradient(620px 400px at 92% 100%, rgba(103,232,249,.12), transparent 66%);
-}
-.dark .wrap{position:relative}
-.dark h2{color:#fff}
-.dark .sec-head p{color:#9fb3ae}
-.dark .sec-num{color:var(--mint)}
-.dark .eyebrow{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--mint)}
-
-.privacy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.pcard{
-  padding:26px;border-radius:var(--r-lg);
-  background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.09);
-  transition:background .3s,border-color .3s,transform .3s;
-}
-.pcard:hover{background:rgba(255,255,255,.075);border-color:rgba(45,212,167,.34);transform:translateY(-3px)}
-.pcard .ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(45,212,167,.14);color:var(--mint);margin-bottom:16px}
-.pcard .ico svg{width:21px;height:21px}
-.pcard h3{color:#fff;font-size:17px;margin-bottom:8px}
-.pcard p{font-size:14px;color:#9fb3ae}
-.pcard p b{color:#e6f2ef;font-weight:600}
-
-.warn{
-  margin-top:26px;display:flex;gap:14px;align-items:flex-start;
-  padding:20px 24px;border-radius:var(--r-lg);
-  background:rgba(245,158,11,.09);
-  border:1px solid rgba(245,158,11,.26);
-}
-.warn svg{flex:none;color:#fbbf24;margin-top:2px}
-.warn p{font-size:14px;color:#e8d9bd}
-.warn b{color:#fcd34d}
-
-/* ============================================================
-   FAQ
-   ============================================================ */
-.faq{max-width:820px;margin:0 auto;border-top:1px solid var(--line)}
-.qa{border-bottom:1px solid var(--line)}
-.qa summary{
-  display:flex;align-items:center;gap:16px;
-  padding:24px 4px;cursor:pointer;list-style:none;
-  font-size:16.5px;font-weight:600;color:var(--ink);
-  transition:color .2s;
-}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary:hover{color:var(--mint-deep)}
-.qa summary .q{
-  font-family:var(--serif);font-style:italic;font-size:14px;
-  color:var(--mint);flex:none;width:26px;
-}
-.qa summary .chev{margin-left:auto;flex:none;color:var(--text-3);transition:transform .3s}
-.qa[open] summary .chev{transform:rotate(180deg)}
-.qa .ans{padding:0 4px 26px 42px;font-size:15px;color:var(--text-2)}
-.qa .ans b{color:var(--ink);font-weight:600}
-
-/* ============================================================
-   结尾 CTA
-   ============================================================ */
-.cta{
-  padding:96px 0;
-  background:
-    radial-gradient(700px 380px at 18% 10%, rgba(45,212,167,.20), transparent 66%),
-    radial-gradient(600px 340px at 84% 90%, rgba(103,232,249,.20), transparent 66%),
-    var(--mint-wash);
-  border-top:1px solid var(--line);
-}
-.cta-in{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:56px;align-items:center}
-.cta h2{font-size:clamp(28px,3.4vw,42px);margin-bottom:16px}
-.cta p{color:var(--text-2);font-size:17px;max-width:460px}
-.cta .btn{margin-top:28px}
-.qr{
-  justify-self:center;width:216px;padding:18px;text-align:center;
-  background:#fff;border-radius:var(--r-lg);border:1px solid var(--line);
-  box-shadow:var(--shadow-1);
-}
-.qr .box{
-  position:relative;aspect-ratio:1;border-radius:16px;
-  border:1.5px dashed var(--line-2);background:var(--paper);
-  display:grid;place-items:center;gap:6px;color:var(--text-3);
-  padding:12px;
-}
-.qr .box svg{width:38px;height:38px;color:var(--mint)}
-.qr .box span{font-size:11.5px;line-height:1.5}
-.qr b{display:block;font-size:13.5px;margin-top:13px;color:var(--ink)}
-.qr small{display:block;font-size:11.5px;color:var(--text-3);margin-top:3px}
-
-/* ============================================================
-   页脚
-   ============================================================ */
-.foot{background:#0f1a17;color:#8fa5a0;padding:64px 0 40px}
-.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.09)}
-.foot .brand-txt b{color:#fff}
-.foot .brand-txt span{color:#6f8480}
-.foot p{font-size:13.5px;line-height:1.8;margin-top:16px;max-width:340px}
-.foot h4{color:#fff;font-size:14px;margin-bottom:14px;letter-spacing:.02em}
-.foot li{margin-bottom:10px}
-.foot li a,.foot li button{font-size:13.5px;color:#8fa5a0;transition:color .2s;padding:0;text-align:left}
-.foot li a:hover,.foot li button:hover{color:var(--mint)}
-.foot-bot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:24px;font-size:12.5px;color:#6f8480}
-.foot-bot .tag{
-  display:inline-flex;align-items:center;gap:7px;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
-  padding:4px 11px;border-radius:999px;color:#9fb3ae;font-size:11.5px;
-}
-.foot-bot .tag i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
-
-/* ============================================================
-   协议弹窗
-   ============================================================ */
-.modal{
-  position:fixed;inset:0;z-index:100;display:grid;place-items:center;
-  padding:24px;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s;
-}
-.modal.on{opacity:1;visibility:visible}
-.modal-bg{position:absolute;inset:0;background:rgba(15,26,23,.55);backdrop-filter:blur(4px)}
-.modal-box{
-  position:relative;width:100%;max-width:640px;max-height:82vh;
-  background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-2);
-  display:flex;flex-direction:column;overflow:hidden;
-  transform:translateY(16px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.3,1);
-}
-.modal.on .modal-box{transform:none}
-.modal-head{
-  flex:none;display:flex;align-items:center;gap:12px;
-  padding:22px 26px;border-bottom:1px solid var(--line);
-}
-.modal-head h3{font-size:18px}
-.modal-head .x{margin-left:auto;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--text-2);transition:background .2s,color .2s}
-.modal-head .x:hover{background:var(--paper);color:var(--ink)}
-.modal-body{padding:24px 26px 30px;overflow-y:auto;font-size:14.5px;color:var(--text-2)}
-.modal-body h4{font-size:15px;color:var(--ink);margin:20px 0 8px}
-.modal-body h4:first-child{margin-top:0}
-.modal-body p{margin-bottom:10px}
-.modal-body b{color:var(--ink);font-weight:600}
-.modal-body .meta{font-size:12.5px;color:var(--text-3);margin-bottom:18px;padding-bottom:16px;border-bottom:1px dashed var(--line-2)}
-
-/* ============================================================
-   响应式
-   ============================================================ */
+.mp-view{position:absolute;inset:0;padding:0 clamp(10px,1.3vw,16px);overflow:hidden;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .45s,transform .45s}
+.mp-view.on{opacity:1;transform:none;pointer-events:auto}
+.day-head{display:flex;align-items:baseline;gap:6px;padding:4px 0 8px;border-bottom:1px solid #e3e0d8}
+.day-head b{font-size:clamp(9px,1.1vw,14px)}
+.day-head i{font-style:normal;font-size:clamp(7px,.85vw,11px);color:#77766e}
+.day-head .now{margin-left:auto;font-size:clamp(6.5px,.75vw,10px);padding:1px 6px;border-radius:99px;background:#e8f7ef;color:#0f7a5f;font-weight:600}
+.ev{position:relative;display:flex;gap:7px;padding:clamp(6px,.9vw,11px) 0 clamp(6px,.9vw,11px) 9px;border-bottom:1px solid #e6e3db}
+.ev .bar{position:absolute;left:0;top:clamp(8px,1vw,12px);bottom:clamp(8px,1vw,12px);width:2.5px;border-radius:2px;background:var(--c-blue)}
+.ev.done{opacity:.5}
+.ev .times{display:flex;gap:3px;font-family:var(--mono);font-size:clamp(6.5px,.8vw,10px)}
+.ev .times span{background:#efece4;padding:0 4px;border-radius:3px;color:#4a4a44}
+.ev .name{font-size:clamp(8.5px,1.05vw,14px);font-weight:600;margin:3px 0 2px;letter-spacing:-.01em}
+.ev .meta{font-size:clamp(6.5px,.82vw,11px);color:#77766e;display:flex;gap:8px;flex-wrap:wrap}
+.ev .tag{margin-left:auto;font-size:clamp(6px,.7vw,9.5px);padding:0 5px;border-radius:3px;background:#e8f7ef;color:#0f7a5f;align-self:flex-start;font-weight:600}
+.tt{display:flex;flex-direction:column;height:100%}
+.tt-week{display:flex;justify-content:space-between;font-family:var(--mono);font-size:clamp(6.5px,.8vw,10px);color:#77766e;padding:2px 0 5px;border-bottom:1px solid #e3e0d8}
+.tt-grid{position:relative;flex:1;display:grid;grid-template-columns:14% repeat(5,1fr)}
+.tt-col{position:relative;border-left:1px solid #e6e3db}
+.tt-col:first-child{border-left:0}
+.tt-dayh{display:grid;grid-template-columns:14% repeat(5,1fr);font-size:clamp(6px,.75vw,9.5px);color:#77766e;text-align:center;padding-bottom:3px}
+.tt-dayh span.on{color:#0f7a5f;font-weight:700}
+.tt-cell{position:absolute;left:2px;right:2px;border-radius:4px;padding:2px 3px;font-size:clamp(5.5px,.7vw,8.5px);line-height:1.2;color:#fff;overflow:hidden}
+.tt-cell b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-row{position:absolute;left:0;right:0;height:1px;background:#e6e3db}
+.tt-now{position:absolute;left:0;right:0;height:1px;background:#ff5c7a;z-index:2}
+.tt-now::before{content:"";position:absolute;left:-2px;top:-2px;width:5px;height:5px;border-radius:50%;background:#ff5c7a}
+.mp-tabs{display:flex;justify-content:space-around;padding:clamp(5px,.8vw,9px) 6px clamp(6px,1vw,10px);border-top:1px solid #e3e0d8;background:#fffdf8}
+.mp-tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(6px,.72vw,9.5px);color:#a8a69e}
+.mp-tabs span.on{color:#0f7a5f;font-weight:600}
+.mp-tabs svg{width:clamp(10px,1.2vw,17px);height:clamp(10px,1.2vw,17px)}
 @media (max-width:1080px){
-  .hero-grid{grid-template-columns:1fr;gap:56px;justify-items:center;text-align:center}
-  .hero-sub{margin:0 auto}
-  .hero-cta{justify-content:center}
-  .hero-note{justify-content:center}
-  .hero .eyebrow{margin:0 auto}
-  .bento{grid-template-columns:repeat(2,1fr)}
-  .span3,.span2,.span4,.span6{grid-column:span 1}
-  .cta-in{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .cta p{margin:0 auto}
-}
-@media (max-width:900px){
-  .nav-links{display:none}
-  .nav-toggle{display:grid}
-  .nav-in{gap:14px}
-  .nav .btn{display:none}
-  .stats-grid{grid-template-columns:repeat(2,1fr)}
-  .stat:nth-child(2){border-right:0}
-  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px dashed var(--line-2)}
-  .steps{grid-template-columns:1fr}
-  .step .conn{display:none}
-  .privacy-grid{grid-template-columns:1fr}
-  .foot-top{grid-template-columns:1fr;gap:30px}
-}
-@media (max-width:620px){
-  .wrap{padding:0 18px}
-  .hero{padding:118px 0 72px}
-  .sec{padding:76px 0}
-  .dark,.cta{padding:76px 0}
-  .phone{width:306px;height:632px}
-  .tt{height:398px}
-  .tt-labels{font-size:8px}
-  .float{display:none}
-  .bento{grid-template-columns:1fr}
-  .chipwall{grid-template-columns:repeat(2,1fr)}
-  .sec-head{margin-bottom:38px}
-  .card{padding:22px}
-  .modal-box{max-height:86vh}
-  .modal-body{padding:20px 20px 26px}
+  .phone-wrap{display:none}
 }
 
+/* ---------------- 跑马灯 ---------------- */
+.marquee{
+  position:relative;z-index:2;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  overflow:hidden;padding:clamp(16px,2.4vw,26px) 0;background:rgba(23,168,132,.02);
+}
+.marquee-track{display:flex;gap:clamp(24px,4vw,60px);width:max-content;animation:slide 26s linear infinite;will-change:transform}
+.marquee-track span{
+  font-family:var(--mono);font-size:clamp(11px,1.4vw,15px);letter-spacing:.32em;text-transform:uppercase;color:var(--dim);
+  display:flex;align-items:center;gap:clamp(24px,4vw,60px);white-space:nowrap;
+}
+.marquee-track span::after{content:"✳";color:var(--acid);font-size:.9em}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+
+/* ---------------- 章节通用 ---------------- */
+.ch{position:relative;z-index:2;padding:clamp(70px,11vh,150px) var(--gut)}
+.ch-in{max-width:var(--max);margin:0 auto;position:relative}
+.ch-no{
+  display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--acid);margin-bottom:clamp(16px,2.4vw,30px);
+}
+.ch-no::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--acide-line,rgba(23,168,132,.3)),transparent)}
+.ch-title{
+  margin:0;font-weight:900;letter-spacing:-.04em;line-height:.86;
+  font-size:clamp(38px,8.6vw,132px);text-transform:none;
+  line-height:.98;
+}
+.ch-title .outline{color:transparent;-webkit-text-stroke:1.3px var(--ink)}
+.ch-title .acid{color:var(--acid)}
+.ch-lede{max-width:52ch;margin:clamp(18px,2.6vw,32px) 0 0;color:var(--dim);font-size:clamp(13px,1.25vw,15.5px);line-height:1.95}
+.ch-lede b{color:var(--ink)}
+
+/* ---------------- 01 课表：sticky 双栏 ---------------- */
+.split{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:clamp(20px,4vw,70px);align-items:start;margin-top:clamp(30px,5vw,64px)}
+.split-side{position:sticky;top:clamp(70px,12vh,130px)}
+.split-side h3{margin:0 0 14px;font-size:clamp(19px,2.1vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.split-side p{margin:0 0 12px;color:var(--dim);font-size:clamp(12.5px,1.15vw,14.5px);line-height:1.95;max-width:40ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.tags span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line-2);border-radius:99px;color:var(--dim)}
+.tags span:hover{border-color:var(--acid);color:var(--acid)}
+.plate{position:relative;background:#fffdf9;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,26px);overflow:hidden}
+.plate::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(23,168,132,.06),transparent 42%)}
+.plate-cap{margin-top:10px;font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dimmer)}
+.card-ev{display:flex;gap:12px;padding:12px 0 12px 12px;border-bottom:1px solid var(--line);position:relative;transition:background .4s,padding-left .4s}
+.card-ev:last-child{border-bottom:0}
+.card-ev:hover{background:rgba(23,168,132,.035);padding-left:18px}
+.card-ev .bar{position:absolute;left:0;top:12px;bottom:12px;width:2.5px;border-radius:2px;background:var(--c-blue)}
+.card-ev .t{font-family:var(--mono);font-size:10px;color:var(--dimmer);display:flex;gap:5px}
+.card-ev .t span{background:rgba(18,20,15,.06);padding:1px 6px;border-radius:3px}
+.card-ev .n{font-size:clamp(13px,1.3vw,16px);font-weight:600;margin:4px 0 3px;letter-spacing:-.01em}
+.card-ev .m{font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
+.card-ev .tag{margin-left:auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;padding:2px 7px;border-radius:99px;background:rgba(23,168,132,.12);color:var(--acid);align-self:flex-start;text-transform:uppercase}
+
+/* ---------------- 02 成绩：巨型数字 ---------------- */
+.mega{
+  position:relative;margin:clamp(10px,2vw,24px) 0 0;font-family:var(--mono);font-weight:700;
+  font-size:clamp(88px,22vw,360px);line-height:.8;letter-spacing:-.06em;color:var(--acid);
+  text-shadow:0 0 80px rgba(23,168,132,.22);
+}
+.mega small{display:block;font-family:var(--mono);font-size:clamp(9px,1vw,12px);letter-spacing:.32em;color:var(--dim);font-weight:400;margin-top:clamp(10px,2vw,20px)}
+.grade-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,60px);align-items:center}
+@media (max-width:900px){.grade-wrap{grid-template-columns:1fr}}
+.chart{position:relative;margin-top:clamp(16px,2.4vw,28px)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .axis{font-family:var(--mono);font-size:9px;fill:var(--dimmer)}
+.chart .lbl{font-family:var(--mono);font-size:10px;fill:var(--acid)}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.terms span{font-family:var(--mono);font-size:9.5px;padding:5px 10px;border:1px solid var(--line-2);border-radius:4px;color:var(--dim)}
+.terms span.on{background:var(--acid);border-color:var(--acid);color:#050506;font-weight:700}
+
+/* ---------------- 03 横向 pin ---------------- */
+.pin-wrap{position:relative;margin-top:clamp(30px,5vw,60px)}
+.pin-track{display:flex;gap:clamp(14px,1.6vw,24px);width:max-content;will-change:transform}
+.pin-card{
+  position:relative;width:clamp(260px,26vw,380px);min-height:clamp(240px,30vh,330px);
+  background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,2.4vw,34px);
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:border-color .5s,background .5s;
+}
+.pin-card:hover{border-color:var(--acid);background:#f4fbf7}
+.pin-card::after{content:"";position:absolute;right:-40%;bottom:-40%;width:80%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(23,168,132,.12),transparent 66%);opacity:0;transition:opacity .6s}
+.pin-card:hover::after{opacity:1}
+.pin-card em{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.24em;color:var(--acid);
+  display:flex;align-items:center;gap:8px}
+.pin-card em::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(23,168,132,.4),transparent)}
+.pin-card b{display:block;font-size:clamp(19px,2vw,26px);font-weight:800;letter-spacing:-.02em;margin:clamp(14px,2vw,22px) 0 10px;line-height:1.25}
+.pin-card p{margin:0;color:var(--dim);font-size:clamp(11.5px,1.05vw,13px);line-height:1.9}
+.pin-hint{display:flex;align-items:center;gap:10px;margin-top:16px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dimmer)}
+.pin-hint::before{content:"";width:26px;height:1px;background:var(--acid)}
+
+/* ---------------- 04 隐私：酸性大段 ---------------- */
+.safe-lead{
+  margin:clamp(8px,1.6vw,20px) 0 0;font-weight:900;letter-spacing:-.035em;line-height:.92;
+  font-size:clamp(30px,6.4vw,96px);
+  line-height:1.06;
+}
+.safe-lead .outline{color:transparent;-webkit-text-stroke:1.2px var(--acid)}
+.safe-lead .acid{color:var(--acid)}
+.safe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1px;background:var(--line);
+  margin-top:clamp(30px,5vw,60px);border:1px solid var(--line)}
+.safe{background:#f2faf6;padding:clamp(20px,2.6vw,36px);transition:background .5s}
+.safe:hover{background:#e6f6ee}
+.safe b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--acid);margin-bottom:14px}
+.safe h4{margin:0 0 10px;font-size:clamp(15px,1.6vw,19px);font-weight:800;letter-spacing:-.01em}
+.safe p{margin:0;color:var(--dim);font-size:clamp(11.5px,1.05vw,13px);line-height:1.95}
+
+/* ---------------- 05 三步 + FAQ ---------------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1px;background:var(--line);
+  margin-top:clamp(26px,4vw,50px);border:1px solid var(--line)}
+.step{background:var(--bg);padding:clamp(22px,3vw,40px) clamp(18px,2.4vw,32px)}
+.step b{display:block;font-family:var(--mono);font-size:clamp(40px,5vw,72px);line-height:.9;color:transparent;
+  -webkit-text-stroke:1.3px var(--acid);letter-spacing:-.03em;margin-bottom:clamp(14px,2vw,22px)}
+.step h4{margin:0 0 8px;font-size:clamp(14px,1.5vw,17px);font-weight:800}
+.step p{margin:0;color:var(--dim);font-size:clamp(11.5px,1.05vw,13px);line-height:1.9}
+.faq{margin-top:clamp(28px,4.4vw,52px);border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;gap:16px;padding:clamp(16px,2.2vw,26px) 0;cursor:pointer;list-style:none;transition:padding-left .4s,color .4s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{padding-left:8px;color:var(--acid)}
+.faq summary b{flex:1;font-size:clamp(14px,1.7vw,19px);font-weight:700;letter-spacing:-.01em}
+.faq summary i{position:relative;width:14px;height:14px;flex:none;font-size:0;color:var(--acid);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:1px}
+.faq summary i::before{width:13px;height:1.5px;transform:translate(-50%,-50%)}
+.faq summary i::after{width:1.5px;height:13px;transform:translate(-50%,-50%)}
+.faq details[open] summary i{transform:rotate(45deg)}
+.faq .ans{padding:0 0 22px;max-width:76ch;color:var(--dim);font-size:clamp(12px,1.1vw,14px);line-height:1.95}
+
+/* ---------------- CTA ---------------- */
+.cta{position:relative;z-index:2;text-align:center;padding:clamp(80px,14vh,180px) var(--gut);border-top:1px solid var(--line);overflow:hidden}
+.cta::before{content:"";position:absolute;left:50%;top:50%;width:min(900px,120vw);aspect-ratio:1;transform:translate(-50%,-50%);
+  pointer-events:none;background:radial-gradient(circle,rgba(23,168,132,.12),transparent 62%);filter:blur(30px)}
+.cta h2{position:relative;margin:0;font-weight:900;letter-spacing:-.05em;line-height:.92;font-size:clamp(46px,12vw,190px)}
+.cta h2 .outline{color:transparent;-webkit-text-stroke:1.4px var(--acid)}
+.cta p{position:relative;margin:clamp(20px,3vw,34px) auto 0;max-width:44ch;color:var(--dim);font-size:clamp(12.5px,1.2vw,15px);line-height:1.9}
+.qr{position:relative;width:clamp(140px,17vw,190px);margin:clamp(30px,4.4vw,50px) auto 0;aspect-ratio:1;border-radius:16px;
+  border:1px dashed var(--line-2);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dimmer);line-height:2}
+.cta-ver{position:relative;margin-top:20px;font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--dimmer)}
+
+/* ---------------- 页脚 ---------------- */
+.foot{position:relative;z-index:2;border-top:1px solid var(--line);padding:clamp(30px,4.4vw,50px) var(--gut) clamp(36px,5vw,60px)}
+.foot-in{max-width:var(--max);margin:0 auto;display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+.foot-brand b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.foot-brand span{display:block;margin-top:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dimmer)}
+.foot-links{display:flex;gap:clamp(14px,2.4vw,32px);flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.foot-links button,.foot-links a{transition:color .3s}
+.foot-links button:hover,.foot-links a:hover{color:var(--acid)}
+.foot-legal{width:100%;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--dimmer);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------------- 协议弹窗 ---------------- */
+.modal{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.modal-bg{position:absolute;inset:0;background:rgba(18,20,15,.42);backdrop-filter:blur(8px)}
+.modal-box{position:relative;width:min(780px,100%);max-height:86vh;overflow:auto;background:#fffdf9;border:1px solid var(--line-2);border-radius:16px;
+  box-shadow:0 0 60px -20px rgba(23,168,132,.25),0 60px 120px -50px #000;animation:pop .4s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:clamp(16px,2.4vw,24px) clamp(18px,3vw,32px);border-bottom:1px solid var(--line);background:#fffdf9}
+.modal-head h3{margin:0;font-size:clamp(18px,2vw,23px);font-weight:800;letter-spacing:-.02em}
+.modal-head .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;color:var(--dim);transition:color .3s,border-color .3s}
+.modal-head .x:hover{color:var(--acid);border-color:var(--acid)}
+.modal-body{padding:clamp(18px,3vw,32px);color:var(--dim);font-size:clamp(12px,1.1vw,13.5px);line-height:1.95}
+.modal-body h4{margin:22px 0 8px;color:var(--ink);font-size:15px;font-weight:800}
+.modal-body h4:first-child{margin-top:0}
+.modal-body p{margin:0 0 12px}
+.modal-body b{color:var(--ink)}
+.modal-body .meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dimmer);
+  padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.modal-body table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:12px}
+.modal-body th,.modal-body td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.modal-body th{color:var(--ink);background:rgba(23,168,132,.1);white-space:nowrap;font-weight:700}
+
+/* ---------------- 响应式 ---------------- */
+@media (min-width:1081px){
+  .hero-foot{max-width:min(620px,52vw)}
+}
+@media (max-width:1080px){
+  .split{grid-template-columns:1fr}
+  .split-side{position:static}
+  .pin-track{flex-direction:column;width:auto}
+  .pin-card{width:auto;min-height:0}
+  .scroll-hint{display:none}
+}
+@media (max-width:640px){
+  .hero-title{font-size:clamp(56px,15vw,120px)}
+  .hero-foot{flex-direction:column;align-items:flex-start;gap:20px}
+  .foot-in{flex-direction:column;gap:18px}
+}
+
+/* ---------------- 动效初态（默认可见；JS 就绪才隐藏） ---------------- */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+.line-mask{display:block;overflow:hidden;padding-block:.12em;margin-block:-.12em}
+.line-mask>span{display:block;transform:translateY(110%);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+body.loaded .line-mask>span{transform:none}
 @media (prefers-reduced-motion:reduce){
-  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
-  html{scroll-behavior:auto}
-  .reveal{opacity:1;transform:none}
+  .hero-glow{animation:none}
+  .marquee-track{animation:none}
+  .line-mask>span{transform:none}
 }
 
-/* 移动端抽屉菜单 */
-.drawer{
-  position:fixed;inset:76px 0 auto 0;z-index:59;
-  background:rgba(246,249,248,.97);backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
-  padding:12px 18px 22px;
-  display:grid;gap:4px;
-  transform:translateY(-12px);opacity:0;visibility:hidden;
-  transition:opacity .28s,transform .28s,visibility .28s;
+
+/* ==========================================================================
+   浅色清新版：用「整块颜色」制造视觉重音（不再靠黑底）
+   ========================================================================== */
+html{background:var(--bg)}
+
+/* 02 成绩：整章品牌绿底 + 深墨字，整页最响的一块 */
+#ch02{background:var(--acid);color:#08130f;position:relative;overflow:hidden;margin:clamp(30px,6vw,80px) 0;border-radius:0}
+#ch02::before{content:"";position:absolute;right:-14%;top:-28%;width:56vw;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+#ch02::after{content:"";position:absolute;left:-8%;bottom:-30%;width:34vw;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+#ch02 .ch-no{color:#08130f}
+#ch02 .ch-no::after{background:linear-gradient(90deg,rgba(8,19,15,.28),transparent)}
+#ch02 .ch-title{color:#08130f}
+#ch02 .ch-title .outline{-webkit-text-stroke:1.4px #08130f;color:transparent}
+#ch02 .mega{color:#08130f;text-shadow:none}
+#ch02 .mega small{color:rgba(8,19,15,.66)}
+#ch02 .ch-lede{color:rgba(8,19,15,.74)}
+#ch02 .ch-lede b{color:#08130f}
+#ch02 .plate{background:rgba(255,255,255,.7);border-color:rgba(8,19,15,.16);box-shadow:0 24px 60px -40px rgba(8,19,15,.5)}
+#ch02 .terms span{border-color:rgba(8,19,15,.3);color:rgba(8,19,15,.72)}
+#ch02 .terms span.on{background:#08130f;border-color:#08130f;color:#f7f5ef}
+#ch02 .chart .axis{fill:rgba(8,19,15,.5)}
+#ch02 .chart .lbl{fill:#08130f}
+
+/* 04 隐私：浅薄荷底 */
+#ch04{background:#e9f7f0}
+
+/* CTA：整块品牌绿 */
+.cta{background:var(--acid);color:#08130f;border-top:0}
+.cta::before{background:radial-gradient(circle,rgba(255,255,255,.42),transparent 62%)}
+.cta h2{color:#08130f}
+.cta h2 .outline{-webkit-text-stroke:1.4px #08130f;color:transparent}
+.cta p{color:rgba(8,19,15,.76)}
+.cta .qr{border-color:rgba(8,19,15,.34);color:rgba(8,19,15,.58);background:rgba(255,255,255,.34)}
+.cta-ver{color:rgba(8,19,15,.5)}
+
+/* 跑马灯 / 页脚 */
+.marquee{background:rgba(23,168,132,.055);border-color:var(--line)}
+.marquee-track span{color:var(--dim)}
+.foot{background:#f0eee5}
+
+/* 首屏：浅底上加大光斑与网格对比 */
+.hero-glow{opacity:.62}
+.grid-bg{opacity:.9}
+
+/* ==========================================================================
+   与小程序视觉语言对齐（令牌取自 miniprogram/styles/tokens.wxss）
+   小程序卡片 = 玻璃卡：半透明白渐变 + 1px 内描边 + 顶部高光 + 悬浮投影
+   ========================================================================== */
+:root{
+  --ms-surface:#ffffff;
+  --ms-on:#14181C;
+  --ms-var:#6B7480;
+  --ms-outline:#E2E6EA;
+  --ms-outline-strong:#CDD3D9;
+  --ms-primary:#17A884;
+  --ms-primary-container:#EAFBF5;
+  --ms-primary-chip:#D8F3E9;
+  --ms-glass-a:rgba(255,255,255,.55);
+  --ms-glass-b:rgba(255,255,255,.35);
+  --ms-glass-ring:rgba(20,24,28,.10);
+  --ms-glass-specular:rgba(255,255,255,.9);
+  --ms-lift:0 6px 18px rgba(20,24,28,.14), 0 1px 2px rgba(20,24,28,.06);
+  --ms-radius:16px;
 }
-.drawer.on{opacity:1;visibility:visible;transform:none}
-.drawer a{padding:13px 12px;border-radius:12px;font-size:15.5px;font-weight:500;color:var(--text)}
-.drawer a:hover{background:var(--mint-wash);color:var(--mint-dark)}
-.drawer .btn{width:100%;margin-top:8px}
+
+/* 玻璃卡容器（替代原来的 .plate 白底） */
+.plate{
+  position:relative;border-radius:var(--ms-radius);overflow:hidden;
+  background-image:linear-gradient(160deg,var(--ms-glass-a),var(--ms-glass-b));
+  background-color:rgba(255,255,255,.32);
+  box-shadow:var(--ms-lift);
+  backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+  border:0;padding:clamp(14px,2vw,22px);
+}
+.plate::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--ms-glass-ring);pointer-events:none;z-index:2}
+.plate::after{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background-image:linear-gradient(90deg,transparent,var(--ms-glass-specular),transparent);pointer-events:none;z-index:2}
+
+/* ---------------- 时间线卡：完全按小程序结构（时间列 / 色条 / 内容 + 标签） ---------------- */
+.tline{display:flex;flex-direction:column;gap:10px}
+.tcard{
+  position:relative;display:flex;align-items:stretch;gap:0;min-height:58px;
+  border-radius:14px;overflow:hidden;
+  background-image:linear-gradient(160deg,var(--ms-glass-a),var(--ms-glass-b));
+  box-shadow:0 2px 10px rgba(20,24,28,.08);
+  transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;
+  transform-style:preserve-3d;will-change:transform;
+}
+.tcard:hover{box-shadow:0 14px 34px rgba(20,24,28,.16)}
+.tcard::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--ms-glass-ring);pointer-events:none;z-index:3}
+.tcard.is-past{opacity:.62}
+/* 左时间列（小程序：78rpx ≈ 39px 宽，开始=课程色实底，结束=中性灰） */
+.tcard__tm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:58px;flex:none;padding:8px 0}
+.tm-pill{display:flex;align-items:center;justify-content:center;height:19px;min-width:44px;padding:0 5px;border-radius:6px;font-family:var(--mono);font-size:10px;font-weight:600;line-height:1;color:#fff}
+.tm-pill--e{background:#EEF1F3;color:#6B7480;font-weight:500}
+.tm-dash{width:1px;height:9px;background-image:linear-gradient(to bottom,var(--ms-outline-strong) 50%,transparent 50%);background-size:1px 4px}
+/* 课程色条 */
+.tcard__strip{width:4px;flex:none;margin:8px 0;border-radius:4px;background:var(--card-c,var(--c-blue))}
+/* 内容区 */
+.tcard__bd{flex:1;min-width:0;padding:9px 12px 9px 12px;display:flex;flex-direction:column;justify-content:center}
+.tcard__hd{display:flex;align-items:center;gap:6px;min-width:0}
+.tcard__t{font-size:14px;font-weight:650;color:var(--ms-on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.tcard__tags{margin-left:auto;display:flex;gap:4px;flex:none}
+.tg{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:5px;font-size:9.5px;font-weight:600;letter-spacing:.02em}
+.tg--on{background:var(--ms-primary-chip);color:#0A6B52}
+.tg--past{background:#EEF1F3;color:#8A929B}
+.tg--src{background:#F4F6F8;color:#6B7480;font-weight:500}
+.tg--plan{background:#F1EBFF;color:#6D28D9}
+.tcard__meta{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:11px;color:var(--ms-var);flex-wrap:wrap}
+.tcard__meta svg{width:11px;height:11px;flex:none;opacity:.75}
+.tcard__meta i{font-style:normal;margin-left:6px}
+
+/* 周程网格：对齐小程序的网格线 / 课程块圆角 / 今日列 */
+.tt-grid{border-radius:10px;overflow:hidden}
+.tt-col.on{background:rgba(23,168,132,.055)}
+.tt-cell{border-radius:5px;box-shadow:0 1px 3px rgba(20,24,28,.18)}
+.tt-row{background:var(--ms-outline)}
+
+/* ---------------- 3D：透视网格地板 + 卡片倾斜 ---------------- */
+.hero{perspective:1400px;transform-style:preserve-3d}
+.hero::after{
+  content:"";position:absolute;left:-25%;right:-25%;bottom:-6%;height:46%;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(23,168,132,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(23,168,132,.22) 1px,transparent 1px);
+  background-size:64px 64px;
+  transform:perspective(520px) rotateX(74deg);transform-origin:bottom center;
+  -webkit-mask-image:linear-gradient(to top,#000 6%,transparent 74%);
+  mask-image:linear-gradient(to top,#000 6%,transparent 74%);
+  opacity:.55;
+}
+.phone-wrap{transform-style:preserve-3d}
+.phone{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+
+/* 卡片 3D 倾斜（JS 写 --rx/--ry） */
+.tilt{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.tilt:hover{box-shadow:0 26px 60px -24px rgba(20,24,28,.35)}
+
+/* 章节标题 3D 层叠 */
+.ch-title{text-shadow:0 1px 0 rgba(255,255,255,.65),0 10px 24px rgba(20,24,28,.10)}
+.ch-title .outline{text-shadow:none}
+
+/* ==========================================================================
+   小程序仿真（.mx-*）：按模拟器截图还原
+   白卡 / 时间列浅灰胶囊 / 课程色竖条 / 描边标签 / 段头大字 / 现在标线
+   ========================================================================== */
+:root{
+  --mx-page:#F7FAF9;
+  --mx-card:#FFFFFF;
+  --mx-hair:#EDF0F2;
+  --mx-ink:#14181C;
+  --mx-sub:#6B7480;
+  --mx-weak:#9AA3AC;
+  --mx-chip:#F1F3F5;
+  --mx-chip-ink:#3E4750;
+  --mx-green:#17A884;
+}
+.mx{background:linear-gradient(180deg,#F4FBF8 0%,var(--mx-page) 26%,#FBFCFD 100%);height:100%;display:flex;flex-direction:column;color:var(--mx-ink)}
+.mx .sb{display:flex;justify-content:space-between;align-items:center;padding:9px 16px 0;font-family:var(--mono);font-size:10px;color:#3E4750;flex:none}
+.mx .sb .dots{display:flex;gap:2.5px;align-items:center}
+.mx .sb .dots i{width:3.5px;height:3.5px;border-radius:50%;background:#8B949C;display:block}
+.mx .sb .bat{width:15px;height:7.5px;border:1px solid #9AA3AC;border-radius:2px;position:relative;margin-left:4px}
+.mx .sb .bat::before{content:"";position:absolute;inset:1px;right:4px;background:#4A5560;border-radius:1px}
+.mx-tools{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px;flex:none}
+.mx-add{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(20,24,28,.06),inset 0 0 0 1px rgba(20,24,28,.05);font-size:11px;color:#3E4750}
+.mx-add b{color:var(--mx-green);font-weight:700;font-size:13px;line-height:1;margin-top:-1px}
+.mx-past{font-size:10.5px;color:var(--mx-weak)}
+.mx-list{flex:1;overflow:hidden;padding:2px 12px 0}
+.mx-sec{display:flex;align-items:baseline;gap:6px;margin:12px 0 7px;flex:none}
+.mx-sec b{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.mx-sec i{font-style:normal;color:#C3CAD1;font-size:12px}
+.mx-sec span{font-size:12px;color:var(--mx-sub)}
+.mx-sec em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--mx-green)}
+.mx-card{position:relative;display:flex;align-items:stretch;background:var(--mx-card);border-radius:12px;padding:7px 9px 7px 0;margin-bottom:7px;box-shadow:0 1px 2px rgba(20,24,28,.05),0 6px 14px -8px rgba(20,24,28,.16)}
+.mx-card--past{opacity:.92}
+.mx-tm{width:46px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.mx-pill{display:flex;align-items:center;justify-content:center;height:17px;min-width:38px;padding:0 5px;border-radius:5px;background:var(--mx-chip);color:var(--mx-chip-ink);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:-.02em}
+.mx-card--past .mx-pill{color:#7B848D;font-weight:600}
+.mx-strip{width:3px;flex:none;border-radius:3px;margin:3px 7px 3px 0;background:var(--c-blue)}
+.mx-bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.mx-hd{display:flex;align-items:center;gap:5px;min-width:0}
+.mx-t{font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-tags{margin-left:auto;display:flex;gap:3px;flex:none}
+.mx-chipx{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:99px;border:1px solid var(--mx-hair);background:#fff;color:#7B848D;font-size:9px;font-weight:600;letter-spacing:.01em}
+.mx-chipx--src{border-color:rgba(23,168,132,.55);color:var(--mx-green)}
+.mx-chipx--plan{border-color:rgba(139,92,246,.55);color:#7C4DE0}
+.mx-meta{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:10px;color:var(--mx-sub);min-width:0}
+.mx-meta svg{width:10px;height:10px;flex:none;opacity:.8}
+.mx-meta .sp{width:8px;flex:none}
+.mx-meta .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-now{display:flex;align-items:center;gap:5px;margin:3px 0;color:var(--mx-green);font-size:9.5px;font-weight:600;flex:none}
+.mx-now::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mx-green);flex:none}
+.mx-now .ln{flex:1;height:1px;background:var(--mx-green);opacity:.45}
+.mx-tt{flex:1;display:flex;flex-direction:column;padding:0 8px;overflow:hidden}
+.mx-tt-hd{display:grid;grid-template-columns:26px repeat(5,1fr);font-size:9px;color:var(--mx-weak);text-align:center;padding:4px 0 5px}
+.mx-tt-hd span.on{color:var(--mx-green);font-weight:700}
+.mx-tt-grid{position:relative;flex:1;display:grid;grid-template-columns:26px repeat(5,1fr);border-top:1px solid var(--mx-hair)}
+.mx-tt-col{position:relative;border-left:1px solid var(--mx-hair)}
+.mx-tt-col:first-child{border-left:0}
+.mx-tt-col.on{background:rgba(23,168,132,.05)}
+.mx-tt-cell{position:absolute;left:1.5px;right:1.5px;border-radius:4px;padding:2px 2.5px;overflow:hidden;color:#fff;font-size:7px;line-height:1.26}
+.mx-tt-cell b{display:block;font-size:7.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-tt-row{position:absolute;left:0;right:0;height:1px;background:var(--mx-hair)}
+.mx-tt-now{position:absolute;left:0;right:0;height:1.5px;background:#FF5C7A}
+[hidden]{display:none!important}
+.mx-tabs{display:flex;justify-content:space-around;align-items:center;padding:7px 6px 9px;border-top:1px solid var(--mx-hair);background:#fff;flex:none}
+.mx-tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#A3ABB3}
+.mx-tabs span.on{color:var(--mx-green);font-weight:600}
+.mx-tabs svg{width:17px;height:17px}
+.sim{background:linear-gradient(180deg,#F4FBF8,#FBFCFD);border-radius:14px;padding:12px 12px 10px;box-shadow:inset 0 0 0 1px var(--mx-hair)}
+.sim .mx-card{box-shadow:0 1px 2px rgba(20,24,28,.05),0 8px 18px -10px rgba(20,24,28,.18)}
+.sim .mx-t{font-size:14.5px}
+.sim .mx-pill{font-size:10.5px;height:19px;min-width:43px}
+.sim .mx-meta{font-size:11px}
+
+/* ===== 周程：按真实截图（白底 + 左侧课程色条 + 节次列 + 今日绿块）===== */
+.mx-tt{padding:0 6px}
+.mx-tt-hd{display:grid;grid-template-columns:30px repeat(5,1fr);font-size:8px;color:#9AA3AC;text-align:center;padding:2px 0 4px;align-items:end}
+.mx-tt-hd .wk{margin-left:-4px;text-align:left;color:#8B949C;font-size:8px}
+.mx-tt-hd .day{padding:2px 0}
+.mx-tt-hd .day.on{background:var(--mx-green);color:#fff;border-radius:4px;font-weight:700}
+.mx-tt-grid{position:relative;flex:1;display:grid;grid-template-columns:30px repeat(5,1fr);border-top:1px solid var(--mx-hair);align-items:start}
+.mx-tt-slot{position:relative;height:52px;border-bottom:1px solid #F2F4F6;padding:2px 0 0;text-align:left}
+.mx-tt-slot b{display:block;font-size:7px;color:#5A636C;font-weight:600;line-height:1.2}
+.mx-tt-slot i{display:block;font-style:normal;font-size:6px;color:#A7AFB7;font-family:var(--mono);line-height:1.3}
+.mx-tt-col{position:relative;border-left:1px solid #F2F4F6;min-height:100%}
+.mx-tt-col:first-of-type{border-left:0}
+.mx-tt-col.on{background:rgba(23,168,132,.045)}
+.mx-tt-cell{position:absolute;left:1px;right:1px;border-radius:4px;padding:2px 2px 2px 4px;overflow:hidden;
+  background:#fff;box-shadow:0 1px 2px rgba(20,24,28,.08);border-left:3px solid var(--c-blue)}
+.mx-tt-cell b{display:block;font-size:6.5px;font-weight:600;color:#14181C;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-tt-cell i{display:block;font-style:normal;font-size:5.8px;color:#7B848D;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-tt-cell.dim{opacity:.55}
+.mx-tt-break{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;font-size:6px;color:#B3BAC1;letter-spacing:.1em}
+.mx-tt-now{position:absolute;left:0;right:0;height:1.5px;background:#FF5C7A;z-index:3}
+.mx-tt-now::before{content:"";position:absolute;left:-2px;top:-1.5px;width:4.5px;height:4.5px;border-radius:50%;background:#FF5C7A}
+
+/* 桌面章节里的周程块：同款语言，放大 */
+.tt-cell{background:#fff!important;color:#14181C!important;box-shadow:0 1px 3px rgba(20,24,28,.1)!important;
+  border-left:3px solid var(--c-blue);border-radius:5px;padding:3px 4px 3px 5px}
+.tt-cell b{color:#14181C!important;font-size:9px!important;font-weight:600}
+.tt-cell i{color:#7B848D!important;font-size:8px!important;font-style:normal}
+.tt-dayh span.on{background:var(--mx-green)!important;color:#fff!important;border-radius:5px;font-weight:700}
+.tt-col.on{background:rgba(23,168,132,.045)}
+
+/* ===== 3D 增强：滚动叙事 ===== */
+.reveal-3d{transform-style:preserve-3d}
+.ch-title .line-mask{transform-style:preserve-3d}
+.plate,.sim{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s}
+.plate:hover,.sim:hover{box-shadow:0 30px 60px -30px rgba(20,24,28,.35)}
+
+/* 手机：加强立体感（层叠投影 + 金属边缘） */
+.phone{box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 0 0 1.5px rgba(20,24,28,.12),0 40px 80px -40px rgba(20,24,28,.55),0 80px 140px -90px rgba(23,168,132,.5)}
+/* 周程字号放大（手机屏 340px 下可读，接近小程序 390 的观感） */
+.mx-tt-slot b{font-size:8px}
+.mx-tt-slot i{font-size:6.8px}
+.mx-tt-cell{padding:3px 3px 3px 5px}
+.mx-tt-cell b{font-size:8.4px;line-height:1.22}
+.mx-tt-cell i{font-size:7.2px;line-height:1.25;margin-top:1px}
+.mx-tt-hd .day{font-size:8.4px}
+.mx-tt-hd .wk{font-size:8px}
+.mx-tt-cell{box-shadow:0 1px 2px rgba(20,24,28,.1),0 4px 10px -6px rgba(20,24,28,.16)}
+
+/* ===== 成绩页仿真（.gds-*）：绩点大字 + 指标行 + 折线，按小程序 gd-sum 结构 ===== */
+.sim{padding:14px}
+.gds-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.gds-l{display:flex;align-items:baseline;gap:7px}
+.gds-l b{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1;color:#14181C}
+.gds-l span{font-size:11.5px;color:var(--mx-green);font-weight:700}
+.gds-sub{font-size:10.5px;color:#8B949C}
+.gds-m{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid var(--mx-hair)}
+.gds-m div k{display:block;font-size:9.5px;color:#9AA3AC;letter-spacing:.02em;font-weight:400}
+.gds-m div v{display:block;margin-top:2px;font-size:14px;font-weight:700;color:#14181C;letter-spacing:-.01em}
+.gds-m div.warn v{color:#D9534F}
+
+/* ===== 我的页仿真（.myp-*）===== */
+.myp{display:flex;flex-direction:column;gap:8px}
+.myp-card{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 11px;
+  box-shadow:0 1px 2px rgba(20,24,28,.05),0 6px 14px -8px rgba(20,24,28,.16)}
+.myp-ava{width:38px;height:38px;border-radius:10px;background:var(--mx-green);color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:15px;font-weight:700;flex:none}
+.myp-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.myp-b b{font-size:14px;font-weight:700;color:#14181C;letter-spacing:-.01em}
+.myp-b span{font-size:10.5px;color:#6B7480}
+.myp-btn{margin-left:auto;flex:none;height:24px;padding:0 10px;border-radius:99px;background:var(--ms-primary-container);
+  color:#0A6B52;font-size:10.5px;font-weight:600;display:flex;align-items:center;gap:3px}
+.myp-sum{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:8px 11px;font-size:10.5px;color:#6B7480;
+  box-shadow:0 1px 2px rgba(20,24,28,.04)}
+.myp-sum i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mx-green);flex:none}
+.myp-sum .chev{margin-left:auto;color:#C3CAD1;font-size:13px}
+.myp-grp{font-size:10px;color:#9AA3AC;letter-spacing:.1em;margin:6px 0 1px}
+.myp-row{display:flex;align-items:center;gap:9px;background:#fff;border-radius:11px;padding:9px 11px;
+  box-shadow:0 1px 2px rgba(20,24,28,.04)}
+.myp-row .ico{width:22px;height:22px;border-radius:7px;background:var(--ms-primary-container);flex:none;
+  display:flex;align-items:center;justify-content:center;color:var(--mx-green)}
+.myp-row .ico svg{width:12px;height:12px}
+.myp-row .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.myp-row .tx b{font-size:12.5px;font-weight:600;color:#14181C}
+.myp-row .tx span{font-size:10px;color:#9AA3AC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myp-row .chev{margin-left:auto;color:#C3CAD1;font-size:13px;flex:none}
+/* 窄屏：手机不隐藏，缩小后放到文案下方 */
+@media (max-width:1080px){
+  .phone-wrap{position:static;order:2;width:min(300px,74vw);margin:clamp(24px,6vw,44px) auto 0;display:block}
+  .hero-inner{order:1}
+  .phone{transform:rotateY(-8deg) rotateX(4deg) rotateZ(-.6deg)}
+  .hero{justify-content:flex-start;padding-top:clamp(76px,12vh,120px)}
+}
 </style>
-<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 
-<!-- ================= 导航 ================= -->
-<header class="nav" id="nav">
-  <div class="nav-in">
-    <a class="brand" href="#top" aria-label="袁同学课表 首页">
-      <span class="brand-mark">
-        <svg viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
-          <rect x="6" y="7" width="8" height="4.6" rx="1.6"/>
-          <rect x="18" y="7" width="8" height="4.6" rx="1.6"/>
-          <rect x="6" y="13.7" width="20" height="4.6" rx="1.6"/>
-          <rect x="6" y="20.4" width="12" height="4.6" rx="1.6"/>
-        </svg>
-      </span>
-      <span class="brand-txt">
-        <b>袁同学课表</b>
-        <span>GDUT CAMPUS</span>
-      </span>
-    </a>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
-    <nav class="nav-links" id="navLinks">
-      <a href="#features">功能</a>
-      <a href="#how">使用方式</a>
-      <a href="#privacy">隐私与安全</a>
-      <a href="#faq">常见问题</a>
-    </nav>
-
-    <a class="btn btn-primary" href="#download">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/>
-        <rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM20 14v3M17 20h3"/>
-      </svg>
-      微信扫码使用
-    </a>
-
-    <button class="nav-toggle" id="navToggle" aria-label="展开菜单" aria-expanded="false"><span></span></button>
-  </div>
-
-  <div class="drawer" id="drawer">
-    <a href="#features">功能</a>
-    <a href="#how">使用方式</a>
-    <a href="#privacy">隐私与安全</a>
-    <a href="#faq">常见问题</a>
-    <a class="btn btn-primary" href="#download">微信扫码使用</a>
-  </div>
+<!-- ================= 顶栏 ================= -->
+<header class="top" id="top">
+  <a class="top-brand" href="#hero"><i></i>袁同学课表</a>
+  <nav class="top-nav">
+    <a href="#ch01">课表</a>
+    <a href="#ch02">成绩</a>
+    <a href="#ch03">考试</a>
+    <a href="#ch04">隐私</a>
+    <a href="#ch05">开始</a>
+  </nav>
+  <span class="top-meta">VOL.26 / NO.12</span>
 </header>
 
-<!-- ================= Hero ================= -->
-<section class="hero" id="top">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow reveal"><i></i>广东工业大学 · 校园生活工具</span>
-      <h1 class="reveal" style="--d:80ms">
-        校园生活，<br>
-        <span class="hl">从此更简单
-          <svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M4 12 C 70 4, 150 16, 296 7"/>
-          </svg>
-        </span>
-      </h1>
-      <p class="hero-sub reveal" style="--d:160ms">
-        一次登录教务账号，<b>课表、成绩、考试安排</b>全部下载到你的手机；之后打开就能看，<b>不联网也行</b>。
-      </p>
+<main>
 
-      <div class="hero-cta reveal" style="--d:240ms">
-        <a class="btn btn-primary" href="#download">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM20 14v3M17 20h3"/>
-          </svg>
-          微信扫码使用
-        </a>
-        <a class="btn btn-ghost" href="#features">看看有什么功能</a>
-      </div>
+<!-- ================= 首屏 ================= -->
+<section class="hero" id="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
 
-      <p class="hero-note reveal" style="--d:320ms">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z"/><path d="M9 12l2 2 4-4"/>
-        </svg>
-        密码只保存在你的设备本地 · 不上传服务器 · 不写入日志
-      </p>
-    </div>
-
-    <!-- 手机仿真 -->
-    <div class="phone-stage reveal" style="--d:200ms">
-      <div class="float f1"><b>3.82</b><span>累计 GPA</span></div>
-      <div class="float f2"><b>14:40</b><span>下一节 · 教2-415</span></div>
-      <div class="float f3"><b>.ics</b><span>一键导出日历</span></div>
-
-      <div class="phone">
-        <div class="phone-screen">
-          <div class="statusbar">
-            <span>9:41</span>
-            <span class="dots"><i></i><i></i><i></i><i></i><span class="bat"></span></span>
-          </div>
-
-          <div class="mp-nav">
-            <h3 id="mpTitle">时间线</h3>
-            <span class="caps">
-              <span id="capA" style="background:var(--mint-wash);color:var(--mint-dark)">今天</span>
-              <span class="off" id="capB">第 11 周</span>
-            </span>
-          </div>
-
-          <div class="mp-body">
-            <!-- 时间线 -->
-            <div class="view on" id="viewTimeline">
-              <div class="day-head">
-                <b>今天</b><span>11 月 12 日 · 周四</span>
-                <span class="now">进行中</span>
-              </div>
-
-              <div class="folded">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                已结束 · 过去 2 天
-              </div>
-
-              <div class="ev done">
-                <span class="bar"></span>
-                <div class="main">
-                  <div class="row1">
-                    <span class="times"><span class="cap start">08:30</span><span class="cap end">10:05</span></span>
-                    <span class="tag course">课程</span>
-                  </div>
-                  <div class="name">大学英语（读写）</div>
-                  <div class="meta">
-                    <span>陈老师</span>
-                    <span class="loc">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-                      教1-208
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ev next">
-                <span class="bar" style="background:var(--c-violet)"></span>
-                <div class="main">
-                  <div class="row1">
-                    <span class="times"><span class="cap start" style="background:#ede9fe;color:#5b21b6">10:25</span><span class="cap end">12:00</span></span>
-                    <span class="tag course">课程</span>
-                  </div>
-                  <div class="name">概率论与数理统计</div>
-                  <div class="meta">
-                    <span>王老师</span>
-                    <span class="loc">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-                      教5-302
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ev">
-                <span class="bar" style="background:var(--c-blue)"></span>
-                <div class="main">
-                  <div class="row1">
-                    <span class="times"><span class="cap start">14:40</span><span class="cap end">16:15</span></span>
-                    <span class="tag course">课程</span>
-                  </div>
-                  <div class="name">数据结构与算法</div>
-                  <div class="meta">
-                    <span>李老师</span>
-                    <span class="loc">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-                      教2-415
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ev">
-                <span class="bar" style="background:var(--c-rose)"></span>
-                <div class="main">
-                  <div class="row1">
-                    <span class="times"><span class="cap start" style="background:#feecef;color:#be123c">19:20</span><span class="cap end">20:55</span></span>
-                    <span class="tag manual">日程</span>
-                  </div>
-                  <div class="name">社团例会 · 宣传部</div>
-                  <div class="meta">
-                    <span>自己添加</span>
-                    <span class="loc">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-                      学生活动中心
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 周程 -->
-            <div class="view" id="viewTimetable">
-              <div class="tt-head">
-                <span class="wk">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                  第 11 周
-                </span>
-                <span class="hint">08:00 – 22:00</span>
-              </div>
-
-              <div class="tt" id="ttGrid">
-                <div class="axis" id="ttAxis"></div>
-                <div class="col" data-day="1"></div>
-                <div class="col" data-day="2"></div>
-                <div class="col today" data-day="3"></div>
-                <div class="col" data-day="4"></div>
-                <div class="col" data-day="5"></div>
-                <div class="nowline" id="ttNow"></div>
-              </div>
-
-              <div class="tt-labels">
-                <span></span>
-                <span>周一<b>11/10</b></span>
-                <span>周二<b>11/11</b></span>
-                <span class="t">周三<b>11/12</b></span>
-                <span>周四<b>11/13</b></span>
-                <span>周五<b>11/14</b></span>
-              </div>
+  <div class="phone-wrap" id="phoneWrap" aria-hidden="true">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="mx">
+        <div class="sb"><span>9:41</span><span class="dots"><i></i><i></i><i></i><i></i><span class="bat"></span></span></div>
+        <div class="mx-tools"><span class="mx-add"><b>+</b>添加日程</span><span class="mx-past">过去 126 天 ⌄</span></div>
+        <div id="viewTimeline" class="mx-list on">
+          <div class="mx-sec"><b>12 月 7 日</b><i>|</i><span>周一</span><em>第19周</em></div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">08:30</span><span class="mx-pill">10:05</span></div>
+            <span class="mx-strip" style="background:var(--c-blue)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">高等数学(1)</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教3-112</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h6"/></svg><span class="ell">记得交第 3 章</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>张老师</div>
             </div>
           </div>
-
-          <div class="tabbar">
-            <div class="on" id="tabTimeline">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-              时间线
-            </div>
-            <div id="tabTimetable">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v12M15 9v12M8 2v4M16 2v4"/></svg>
-              周程
-            </div>
-            <div>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-              成绩
-            </div>
-            <div>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-              我的
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">10:25</span><span class="mx-pill">12:00</span></div>
+            <span class="mx-strip" style="background:var(--c-violet)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">大学英语(1)</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教4-208</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>李老师</div>
             </div>
           </div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">12:10</span><span class="mx-pill">13:10</span></div>
+            <span class="mx-strip" style="background:var(--c-amber)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">小组讨论</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--plan">日程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">图书馆 3 楼</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h6"/></svg><span class="ell">带上小组汇报材料</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>我</div>
+            </div>
+          </div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">13:50</span><span class="mx-pill">15:25</span></div>
+            <span class="mx-strip" style="background:var(--c-cyan)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">交通运输系统规划</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教7-305</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>何老师</div>
+            </div>
+          </div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">15:30</span><span class="mx-pill">17:15</span></div>
+            <span class="mx-strip" style="background:var(--c-rose)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">Python 程序设计</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">实验楼A-301</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>钱老师</div>
+            </div>
+          </div>
+          <div class="mx-now"><span class="ln"></span>现在 21:20</div>
+          <div class="mx-sec"><b>12 月 8 日</b><i>|</i><span>周二</span><em>第19周</em></div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">08:30</span><span class="mx-pill">10:05</span></div>
+            <span class="mx-strip" style="background:var(--c-rose)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">马克思主义基本原理概论</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教学楼A区1号楼-101</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>周老师</div>
+            </div>
+          </div>
+        </div>
+                <div id="viewTimetable" class="mx-tt" hidden>
+          <div class="mx-tt-hd">
+            <span class="wk">第19周</span>
+            <span class="day on">12/07 周一</span>
+            <span class="day">12/08 周二</span>
+            <span class="day">12/09 周三</span>
+            <span class="day">12/10 周四</span>
+            <span class="day">12/11 周五</span>
+          </div>
+          <div class="mx-tt-grid">
+            <div class="mx-tt-left">
+            <div class="mx-tt-slot"><b>第1节</b><i>08:30</i></div>
+            <div class="mx-tt-slot"><b>第2节</b><i>09:20</i></div>
+            <div class="mx-tt-slot"><b>第3节</b><i>10:25</i></div>
+            <div class="mx-tt-slot"><b>第4节</b><i>11:15</i></div>
+            <div class="mx-tt-slot"><b>第5节</b><i>13:50</i></div>
+            <div class="mx-tt-slot"><b>第6节</b><i>14:40</i></div>
+            <div class="mx-tt-slot"><b>第7节</b><i>15:30</i></div>
+            <div class="mx-tt-slot"><b>第8节</b><i>16:20</i></div>
+            </div>
+            <div class="mx-tt-col">            <div class="mx-tt-cell" style="top:0px;height:100px;border-left-color:var(--c-blue)"><b>高等数学(1)</b><i>教3-112</i></div>            <div class="mx-tt-cell" style="top:110px;height:100px;border-left-color:var(--c-violet)"><b>大学英语(1)</b><i>教4-208</i></div>            <div class="mx-tt-cell" style="top:330px;height:100px;border-left-color:var(--c-cyan)"><b>交通运输系统规划</b><i>教7-305</i></div></div>
+            <div class="mx-tt-col">            <div class="mx-tt-cell" style="top:0px;height:100px;border-left-color:var(--c-amber)"><b>马克思主义基本原理</b><i>教2-201</i></div>            <div class="mx-tt-cell" style="top:330px;height:100px;border-left-color:var(--c-cyan)"><b>工程训练</b><i>工训中心</i></div></div>
+            <div class="mx-tt-col on">            <div class="mx-tt-cell" style="top:0px;height:100px;border-left-color:var(--c-blue)"><b>高等数学(1)</b><i>教3-204</i></div>            <div class="mx-tt-cell dim" style="top:220px;height:52px;border-left-color:var(--c-green)"><b>形势与政策</b><i>教3-103</i></div><div class="mx-tt-now" style="top:250px"></div></div>
+            <div class="mx-tt-col">            <div class="mx-tt-cell" style="top:110px;height:100px;border-left-color:var(--c-rose)"><b>大学物理(1)</b><i>教2-315</i></div>            <div class="mx-tt-cell" style="top:330px;height:52px;border-left-color:var(--c-violet)"><b>心理学导论</b><i>教9-204</i></div></div>
+            <div class="mx-tt-col">            <div class="mx-tt-cell" style="top:0px;height:100px;border-left-color:var(--c-violet)"><b>程序设计基础</b><i>实验楼B-502</i></div>            <div class="mx-tt-cell" style="top:110px;height:100px;border-left-color:var(--c-amber)"><b>体育(1)</b><i>田径场</i></div></div>
+          </div>
+        </div>
+        <div class="mx-tabs">
+          <span class="on" id="tabTimeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>时间线</span>
+          <span id="tabTimetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>周程</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>成绩</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.6-3.6 4.4-5.2 7.5-5.2s5.9 1.6 7.5 5.2"/></svg>我的</span>
         </div>
       </div>
     </div>
   </div>
+</div>
+
+  <div class="hero-inner">
+    <div class="hero-kicker">Campus Tool for GDUT / SCAU / GZHU</div>
+
+    <h1 class="hero-title">
+      <span class="l1 line-mask"><span>课表</span></span>
+      <span class="l2 line-mask"><span>应该</span></span>
+      <span class="l3 line-mask"><span>长这样</span></span>
+    </h1>
+
+    <div class="hero-foot">
+      <p class="hero-lede">
+        一次登录教务账号，把 <b>课表、成绩、考试安排</b> 整理成看得下去的样子。
+        密码只留在你的手机里，教务明细云端不留存 —— 之后打开就能看，不联网也行。
+      </p>
+      <div class="hero-facts">
+        <div class="fact"><b data-count="3">3</b><span>Schools</span></div>
+        <div class="fact"><b data-count="10">10</b><span>Timetables</span></div>
+        <div class="fact"><b data-count="0">0</b><span>Cloud Rows</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">SCROLL</div>
 </section>
 
-<!-- ================= 数字条 ================= -->
-<section class="stats">
-  <div class="wrap">
-    <div class="stats-grid">
-      <div class="stat reveal"><b>4<em>个</em></b><p><b>主页面</b>时间线 / 周程 / 成绩 / 我的</p></div>
-      <div class="stat reveal" style="--d:80ms"><b>20<em>+</em></b><p><b>项教务查询</b>成绩、考试、学籍、培养方案…</p></div>
-      <div class="stat reveal" style="--d:160ms"><b>0<em>次</em></b><p><b>后台刷新</b>登录后只读本机，不打扰教务系统</p></div>
-      <div class="stat reveal" style="--d:240ms"><b>7<em>天</em></b><p><b>免重复登录</b>会话加密保存，到期自动失效</p></div>
+<!-- ================= 跑马灯 ================= -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>课表</span><span>成绩与绩点</span><span>考试安排</span><span>学籍方案</span><span>导出日历</span>
+    <span>手动调课</span><span>多份课表</span><span>体测计算</span><span>空教室</span><span>校历</span>
+    <span>课表</span><span>成绩与绩点</span><span>考试安排</span><span>学籍方案</span><span>导出日历</span>
+    <span>手动调课</span><span>多份课表</span><span>体测计算</span><span>空教室</span><span>校历</span>
+  </div>
+</div>
+
+<!-- ================= 01 课表 ================= -->
+<section class="ch" id="ch01">
+  <div class="ch-in">
+    <div class="ch-no">01 / Timetable</div>
+    <h2 class="ch-title"><span class="line-mask"><span>一周的形状</span></span></h2>
+    <p class="ch-lede rv">同一份课表，两种读法：按天顺着看的<b>时间线</b>，或者一眼扫完的<b>周程网格</b>。
+      颜色按课名稳定分配 —— 同一门课，永远同一个颜色。</p>
+
+    <div class="split">
+      <div class="split-side">
+        <h3>时间线：只关心「接下来去哪」</h3>
+        <p>按天排布，过期的自动折叠。每节课给出时间区间、教室、老师，正在上的那节标「进行中」，底部一条红线走到现在这一刻。</p>
+        <p>课间、午休、通勤都算清楚了 —— 不需要你自己在脑子里做减法。</p>
+        <div class="tags"><span>过期折叠</span><span>实时红线</span><span>课程备注</span><span>手动日程</span></div>
+
+        <h3 style="margin-top:clamp(26px,4vw,44px)">周程：一眼扫完这个学期</h3>
+        <p>周一到周日 × 第 1–12 节整块铺开。单双周、停课、调课挪过去的课都在原位标出来；横滑切周、点今日回位。</p>
+        <div class="tags"><span>单双周</span><span>停课 / 挪课</span><span>并列避让</span><span>颜色稳定</span></div>
+      </div>
+
+      <div>
+          <div class="sim rv tilt" data-tilt>
+            <div class="mx-sec"><b>12 月 7 日</b><i>|</i><span>周一</span><em>第19周</em></div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">08:30</span><span class="mx-pill">10:05</span></div>
+            <span class="mx-strip" style="background:var(--c-blue)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">高等数学(1)</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教3-112</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h6"/></svg><span class="ell">记得交第 3 章作业</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>张老师</div>
+            </div>
+          </div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">10:25</span><span class="mx-pill">12:00</span></div>
+            <span class="mx-strip" style="background:var(--c-violet)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">大学英语(1)</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教4-208</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>李老师</div>
+            </div>
+          </div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">12:10</span><span class="mx-pill">13:10</span></div>
+            <span class="mx-strip" style="background:var(--c-amber)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">小组讨论</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--plan">日程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">图书馆 3 楼讨论间 B</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h6"/></svg><span class="ell">带上小组汇报材料</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>我</div>
+            </div>
+          </div>
+          <div class="mx-card mx-card--past">
+            <div class="mx-tm"><span class="mx-pill">13:50</span><span class="mx-pill">15:25</span></div>
+            <span class="mx-strip" style="background:var(--c-cyan)"></span>
+            <div class="mx-bd">
+              <div class="mx-hd"><span class="mx-t">交通运输系统规划与智能调度</span>
+                <span class="mx-tags"><span class="mx-chipx">结束</span><span class="mx-chipx mx-chipx--src">课程</span></span></div>
+              <div class="mx-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="ell">教7-305</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c1.4-3.2 4-4.8 6.5-4.8s5.1 1.6 6.5 4.8"/></svg>何老师</div>
+            </div>
+          </div>
+            <div class="mx-now"><span class="ln"></span>现在 21:20</div>
+          </div>
+        <div class="plate-cap">FIG.01 — 时间线：过期折叠、实时红线、备注与日程混排</div>
+
+        <div class="plate rv tilt" data-tilt style="margin-top:clamp(18px,2.6vw,28px)">
+          <div class="tt">
+            <div class="tt-dayh"><span></span><span>一</span><span>二</span><span class="on">三</span><span>四</span><span>五</span></div>
+            <div class="tt-week"><span>第 19 周</span><span>12.07 – 12.13</span></div>
+            <div class="tt-grid" style="min-height:clamp(200px,26vh,300px)">
+              <div class="tt-row" style="top:12.5%"></div><div class="tt-row" style="top:25%"></div><div class="tt-row" style="top:37.5%"></div>
+              <div class="tt-row" style="top:50%"></div><div class="tt-row" style="top:62.5%"></div><div class="tt-row" style="top:75%"></div><div class="tt-row" style="top:87.5%"></div>
+              <div class="tt-col"></div>
+              <div class="tt-col">
+                <div class="tt-cell" style="top:1%;height:11%;border-left-color:var(--c-blue)"><b>高数</b>教3-112</div>
+                <div class="tt-cell" style="top:26%;height:11%;border-left-color:var(--c-violet)"><b>大英</b>教4-208</div>
+                <div class="tt-cell" style="top:51%;height:11%;border-left-color:var(--c-cyan)"><b>交运</b>教7-305</div>
+              </div>
+              <div class="tt-col">
+                <div class="tt-cell" style="top:1%;height:11%;border-left-color:var(--c-amber)"><b>马原</b>教2-201</div>
+                <div class="tt-cell" style="top:76%;height:11%;border-left-color:var(--c-cyan)"><b>工程训练</b>工训中心</div>
+              </div>
+              <div class="tt-col">
+                <div class="tt-cell" style="top:1%;height:11%;border-left-color:var(--c-blue)"><b>高数</b>教3-204</div>
+                <div class="tt-cell" style="top:26%;height:11%;border-left-color:var(--c-cyan)"><b>形策</b>教3-103</div>
+                <div class="tt-now" style="top:44%"></div>
+              </div>
+              <div class="tt-col">
+                <div class="tt-cell" style="top:13%;height:11%;border-left-color:var(--c-rose)"><b>大学物理</b>教2-315</div>
+              </div>
+              <div class="tt-col">
+                <div class="tt-cell" style="top:1%;height:11%;border-left-color:var(--c-violet)"><b>程序设计</b>实验楼B-502</div>
+                <div class="tt-cell" style="top:13%;height:11%;border-left-color:var(--c-amber)"><b>体育</b>田径场</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="plate-cap">FIG.02 — 周程：整学期铺开，今日列与实时红线</div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ================= 功能 ================= -->
-<section class="sec" id="features">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="sec-num">01 — 功能</span>
-      <h2>一个课表，把校园教务都收进来</h2>
-      <p>围绕教务数据提供 4 个主页面与 20 多项查询，常用的一眼能看到，少用的需要时找得到。</p>
-    </div>
+<!-- ================= 02 成绩 ================= -->
+<section class="ch" id="ch02">
+  <div class="ch-in">
+    <div class="ch-no">02 / Grades</div>
+    <h2 class="ch-title"><span class="line-mask"><span>数字</span></span><span class="line-mask"><span class="outline">之上</span></span></h2>
 
-    <div class="bento">
-      <!-- 课表 -->
-      <article class="card span3 card-feature reveal">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v12M15 9v12M8 2v4M16 2v4"/></svg>
+    <div class="grade-wrap" style="margin-top:clamp(24px,4vw,44px)">
+      <div>
+        <div class="mega rv"><span id="gpaNum">3.82</span><small>累计绩点 GPA / 2026–2027 秋</small></div>
+        <div class="terms">
+          <span class="on">2026-2027 秋</span><span>2026 春</span><span>2025 秋</span><span>2025 春</span>
         </div>
-        <h3>课表：两种看法</h3>
-        <p><b>时间线</b>按时间堆叠，扫一眼就知道今天有什么、下一节在哪；<b>周程</b>把整周放在真实时间轴上（08:00–22:00），红色实时线跟着当前时间走。</p>
-        <div class="mini-tt" id="miniTT">
-          <div class="a" id="miniAxis"></div>
-          <div class="c"></div><div class="c"></div><div class="c today"></div><div class="c"></div><div class="c"></div>
-        </div>
-      </article>
+        <p class="ch-lede rv" style="margin-top:clamp(20px,3vw,30px)">
+          按学期分组，给出绩点与均分；点某门课就地展开，学分、成绩、绩点、等级一次看全。
+          折线只做一件事：把几个学期的走势画出来 —— 掉下去的那一学期，一眼就看得见。
+        </p>
+      </div>
 
-      <!-- 成绩 -->
-      <article class="card span3 reveal" style="--d:80ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-        </div>
-        <h3>成绩：从总览到每一门</h3>
-        <p>累计 GPA、加权均分、总学分、挂科数一张卡看全；GPA 趋势柱状图 + 学期胶囊切换，底部还有<b>学业预警</b>，别等出成绩才知道。</p>
-        <div class="gpa-chart">
-          <div class="bar" style="height:56%"><b>3.41</b><span>大一上</span></div>
-          <div class="bar" style="height:68%"><b>3.62</b><span>大一下</span></div>
-          <div class="bar" style="height:74%"><b>3.70</b><span>大二上</span></div>
-          <div class="bar" style="height:88%"><b>3.85</b><span>大二下</span></div>
-          <div class="bar" style="height:96%"><b>3.92</b><span>大三上</span></div>
-        </div>
-      </article>
-
-      <!-- 考试 -->
-      <article class="card span2 reveal">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
-        </div>
-        <h3>考试安排</h3>
-        <p>时间、地点、还剩几天，一屏看完。</p>
-        <ul class="exam-list">
-          <li>
-            <span class="d">12/28<b>周日</b></span>
-            <span class="n">概率论与数理统计<i>教5-302 · 09:00</i></span>
-            <span class="cd soon">还有 4 天</span>
-          </li>
-          <li>
-            <span class="d">01/05<b>周一</b></span>
-            <span class="n">数据结构与算法<i>教2-415 · 14:30</i></span>
-            <span class="cd">还有 12 天</span>
-          </li>
-        </ul>
-      </article>
-
-      <!-- 导出日历 -->
-      <article class="card span2 reveal" style="--d:80ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
-        </div>
-        <h3>导出日历</h3>
-        <p>把课表生成 <b>.ics</b> 文件，导进手机自带日历、Google、Outlook 都行——不开小程序也能看到上课安排。</p>
-      </article>
-
-      <!-- 手动日程 -->
-      <article class="card span2 reveal" style="--d:160ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        </div>
-        <h3>手动加日程</h3>
-        <p>社团、实验、复习计划自己加，可选颜色、支持每周重复与单双周，随时编辑删除。</p>
-      </article>
-
-      <!-- 教务扩展 -->
-      <article class="card span6 reveal" style="--d:80ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-        </div>
-        <h3>教务扩展查询</h3>
-        <p>课表之外的教务信息，集中在一处，需要的时候不用再翻教务系统。</p>
-        <div class="chipwall">
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
-            学期注册
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h4M14 14h4M5 17c.8-1.8 2.4-2.6 4-2.6s3.2.8 4 2.6"/></svg>
-            学籍卡片
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8 7h7M8 11h7"/></svg>
-            培养方案
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            上课任务
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-            体测成绩
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><path d="M13 13h3v3h-3zM20 13v3M16.5 20h3.5"/></svg>
-            入馆二维码
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v16H8z"/><path d="M10.5 8h3M10.5 12h3M10.5 16h1.5"/></svg>
-            考级成绩
-          </div>
-          <div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M6 11v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4"/></svg>
-            学业预警
-          </div>
-        </div>
-      </article>
+      <div class="sim rv tilt" data-tilt><div class="gds-hd"><div class="gds-l"><b>3.82</b><span>大二上</span></div><span class="gds-sub">42 门 · 96 学分</span></div>
+        <div class="chart">
+          <svg viewBox="0 0 640 260" role="img" aria-label="各学期绩点走势">
+            <defs>
+              <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#17a884" stop-opacity=".34"/>
+                <stop offset="100%" stop-color="#17a884" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(18,20,15,.1)" stroke-width="1">
+              <line x1="40" y1="50" x2="600" y2="50"/>
+              <line x1="40" y1="140" x2="600" y2="140"/>
+              <line x1="40" y1="230" x2="600" y2="230"/>
+            </g>
+            <text class="axis" x="4" y="54">4.0</text>
+            <text class="axis" x="4" y="144">3.4</text>
+            <text class="axis" x="4" y="234">2.8</text>
+            <path d="M40,230 L40,182 L150,137 L260,158 L370,102.5 L480,93.5 L590,77 L590,230 Z" fill="url(#gArea)"/>
+            <polyline class="line" points="40,182 150,137 260,158 370,102.5 480,93.5 590,77"
+              fill="none" stroke="#17a884" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="pts">
+              <circle cx="40" cy="182" r="4" fill="#050506" stroke="#17a884" stroke-width="2.4"/>
+              <circle cx="150" cy="137" r="4" fill="#050506" stroke="#17a884" stroke-width="2.4"/>
+              <circle cx="260" cy="158" r="4" fill="#050506" stroke="#17a884" stroke-width="2.4"/>
+              <circle cx="370" cy="102.5" r="4" fill="#050506" stroke="#17a884" stroke-width="2.4"/>
+              <circle cx="480" cy="93.5" r="4" fill="#050506" stroke="#17a884" stroke-width="2.4"/>
+              <circle cx="590" cy="77" r="6" fill="#17a884"/>
+            </g>
+            <text class="lbl" x="528" y="60">3.82</text>
+            <text class="axis" x="26" y="252">26春</text>
+            <text class="axis" x="136" y="252">26秋</text>
+            <text class="axis" x="246" y="252">27春</text>
+            <text class="axis" x="356" y="252">27秋</text>
+            <text class="axis" x="466" y="252">28春</text>
+            <text class="axis" x="576" y="252">28秋</text>
+          </svg></div><div class="gds-m"><div><k>加权均分</k><v>86.4</v></div><div><k>累计绩点</k><v>3.82</v></div><div><k>挂科</k><v>0 门</v></div></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ================= 使用方式 ================= -->
-<section class="sec alt" id="how">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="sec-num">02 — 使用方式</span>
-      <h2>三步开始，之后基本不用再管</h2>
-      <p>只有第一次需要登录教务账号。数据一次性下载到本机后，打开小程序就能看，不联网也行。</p>
+
+<!-- ================= 03 考试与更多 ================= -->
+<section class="ch" id="ch03">
+  <div class="ch-in">
+    <div class="ch-no">03 / Exams &amp; More</div>
+    <h2 class="ch-title"><span class="line-mask"><span>剩下的，</span></span><span class="line-mask"><span class="outline">也一并收好</span></span></h2>
+    <p class="ch-lede rv">考试倒计时、学籍与培养方案、导出日历、手动调课 —— 教务系统里散落的东西，这里各归各位。</p>
+
+    <div class="pin-wrap" id="pinWrap">
+      <div class="pin-track" id="pinTrack">
+        <div class="pin-card">
+          <em>EXAM</em>
+          <div><b>还有几天，在哪考</b><p>教务下发的考试安排按日期排序，给出科目、时间、考场与倒计时；课表里标过「考试」的课，也会在当天以考试样式出现。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>01</em>
+          <div><b>学籍与培养方案</b><p>学号、院系、专业、班级、年级一页看全；培养方案的学分构成与已修进度分门别类。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>02</em>
+          <div><b>导出日历</b><p>一键导出 .ics，课表进系统日历，和早八、实验、考试放在同一张日程里。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>03</em>
+          <div><b>手动调课</b><p>停课、挪课、补课自己记；支持自由日期与时间，改完时间线与周程同步生效。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>04</em>
+          <div><b>多份课表</b><p>最多 10 份档案，不同学校、不同账号互不干扰，切换即换整个数据上下文。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>05</em>
+          <div><b>主题与头像</b><p>跟随系统 / 浅色 / 深色三档，多套主题色；头像可用校徽，也能自己裁一张。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>06</em>
+          <div><b>体测计算</b><p>按体测评分口径算标准分与附加分，算出距离及格还差多少。</p></div>
+        </div>
+        <div class="pin-card">
+          <em>07</em>
+          <div><b>空教室与校历</b><p>某个时段哪间教室空着按周次查；校历与放假标记同步到时间线，不用自己数周。</p></div>
+        </div>
+      </div>
     </div>
+    <div class="pin-hint">横向滚动查看全部功能</div>
+  </div>
+</section>
+
+<!-- ================= 04 隐私 ================= -->
+<section class="ch" id="ch04">
+  <div class="ch-in">
+    <div class="ch-no">04 / Privacy</div>
+    <h2 class="safe-lead">
+      <span class="line-mask"><span>你的密码，</span></span>
+      <span class="line-mask"><span>只留在<span class="outline">你的手机</span>里</span></span>
+    </h2>
+
+    <div class="safe-grid">
+      <div class="safe rv"><b>01 / LOCAL</b><h4>密码只在本机</h4><p>教务密码不写服务器、不写数据库、不写日志，只保存在你的设备本地，供下次登录预填。</p></div>
+      <div class="safe rv"><b>02 / 4 HOURS</b><h4>云端只留凭证</h4><p>为减少重复登录，云端临时保存加密后的门户登录凭证：60 分钟滚动、最长 4 小时，更新或删除时清除。</p></div>
+      <div class="safe rv"><b>03 / NO CLOUD</b><h4>明细不上云</h4><p>课表、成绩、考试、学籍等明细只存在你的设备上；云端不长期保留任何教务内容。</p></div>
+      <div class="safe rv"><b>04 / NO ACCOUNT</b><h4>没有账号系统</h4><p>不需要注册、不用登录账号。删除一份课表，就会一并清掉它在本机的全部数据。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 开始 ================= -->
+<section class="ch" id="ch05">
+  <div class="ch-in">
+    <div class="ch-no">05 / Start</div>
+    <h2 class="ch-title"><span class="line-mask"><span>三步，</span></span><span class="line-mask"><span class="acid">然后不用管</span></span></h2>
+    <p class="ch-lede rv">没有注册流程，没有验证码轰炸；先看示例也行，觉得合适再登录自己的账号。</p>
 
     <div class="steps">
-      <div class="step reveal">
-        <h3>进入小程序，点「我的」→「登录账号」</h3>
-        <p>在底部第 4 个标签里找到登录入口。</p>
-        <span class="conn">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span>
-      </div>
-      <div class="step reveal" style="--d:100ms">
-        <h3>输入学号与教务密码，勾选协议</h3>
-        <p>就是学校教务系统的账号密码，点「登录并进入」，进度条会逐项显示拉取内容。</p>
-        <span class="conn">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span>
-      </div>
-      <div class="step reveal" style="--d:200ms">
-        <h3>数据下载到本机，随时离线看</h3>
-        <p>课表、成绩、考试都存进你的手机。需要更新时，点「重新登录」即可全量覆盖。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= 隐私与安全 ================= -->
-<section class="dark" id="privacy">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="sec-num">03 — 隐私与安全</span>
-      <h2>你的教务密码，只留在你自己的手机里</h2>
-      <p>这是个个人开发的校园工具，所以我们把「能少碰的数据就少碰」当作底线，并把做法直接写清楚。</p>
+      <div class="step rv"><b>01</b><h4>先看示例</h4><p>空状态里点「查看示例」，直接载入一套虚构的演示课表 —— 不登录、不联网，先看顺不顺眼。</p></div>
+      <div class="step rv"><b>02</b><h4>登录教务</h4><p>选学校、输学号密码。一次登录把课表、成绩、考试全部取回并存在本机，之后离线可看。</p></div>
+      <div class="step rv"><b>03</b><h4>打开即用</h4><p>每打开 5 次小程序会自动静默补一次数据；想手动刷新，点「更新数据」即可。</p></div>
     </div>
 
-    <div class="privacy-grid">
-      <div class="pcard reveal">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        </div>
-        <h3>密码只存本机</h3>
-        <p>学号与密码保存在<b>你的设备本地</b>，只用于下次登录自动预填；<b>不写入服务器、不写入日志、不发给任何第三方</b>。请妥善保管设备，共享设备时记得退出登录。</p>
+    <div class="duo" style="margin-top:clamp(30px,4vw,56px)">
+      <div class="duo-txt">
+        <h3>「我的」：一眼看到自己的状态</h3>
+        <p>身份卡上是课表名与学号，右侧一个按钮：正常账号是「更新数据」，演示账号是「登录账号」。下面是数据摘要与入口列表 —— 和数据状态同一套口径。</p>
+        <ul><li>身份卡</li><li>数据摘要</li><li>课表管理</li><li>数据状态</li></ul>
       </div>
-
-      <div class="pcard reveal" style="--d:80ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      <div class="duo-art">
+        <div class="sim rv tilt" data-tilt style="padding:12px">
+          <div class="myp">
+            <div class="myp-card">
+              <div class="myp-ava">袁</div>
+              <div class="myp-b"><b>演示账号</b><span>学号 123456</span></div>
+              <span class="myp-btn">登录账号</span>
+            </div>
+            <div class="myp-sum"><i></i>数据更新于 2 分钟前<span class="chev">›</span></div>
+            <div class="myp-grp">账户与数据</div>
+            <div class="myp-row"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div class="tx"><b>课表管理</b><span>共 1 份 · 当前：演示账号（广工）</span></div><span class="chev">›</span></div>
+            <div class="myp-row"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6"/></svg></span><div class="tx"><b>数据状态</b><span>各板块的收录情况与更新时间</span></div><span class="chev">›</span></div>
+            <div class="myp-row"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18"/></svg></span><div class="tx"><b>默认打开视图</b><span>时间线 · 下次打开生效</span></div><span class="chev">›</span></div>
+          </div>
         </div>
-        <h3>按用户隔离</h3>
-        <p>云数据库按 openid 隔离，<b>任何用户只能读到自己的数据</b>，别的同学看不到你的课表和成绩。教务会话加密存储、7 天到期自动失效。</p>
+        <div class="plate-cap">FIG.06 — 我的页：身份卡 / 数据摘要 / 入口列表</div>
       </div>
-
-      <div class="pcard reveal" style="--d:160ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <h3>敏感字段不采集</h3>
-        <p>学籍卡片只展示学号、姓名、院系、专业、班级等必要字段；<b>身份证号、考生号、联系电话、家庭电话、银行账号等敏感信息不采集、不存储、不展示</b>。</p>
-      </div>
-
-      <div class="pcard reveal" style="--d:240ms">
-        <div class="ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3.5 2"/><circle cx="12" cy="12" r="9"/></svg>
-        </div>
-        <h3>缓存短、不长期留存</h3>
-        <p>课表缓存 1 天自动过期，成绩、考试等缓存 12 小时过期，教务会话 7 天过期。<b>退出登录即清除本机教务数据</b>（你自己添加的日程会保留）。</p>
-      </div>
-    </div>
-
-    <div class="warn reveal">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5H2.5z"/><path d="M12 10v4M12 17.5h.01"/></svg>
-      <p><b>免责声明：</b>本应用由第三方个人开发，与广东工业大学<b>无任何隶属、合作或授权关系</b>。所有数据来自学校教务系统，仅供参考，涉及选课、考试、成绩、学籍等重要事项，请一律以学校官方渠道为准。请勿在本应用内输入除广工教务系统以外的任何账号密码。</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= FAQ ================= -->
-<section class="sec" id="faq">
-  <div class="wrap">
-    <div class="sec-head reveal" style="margin-left:auto;margin-right:auto;text-align:center">
-      <span class="sec-num">04 — 常见问题</span>
-      <h2>你可能想问的几件事</h2>
     </div>
 
     <div class="faq">
-      <details class="qa reveal">
-        <summary><span class="q">Q1</span>需要反复登录吗？
-          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="ans">不需要。登录成功后教务会话会加密保存 <b>7 天</b>，期间打开小程序会自动续期；长期不用或到期后，重新登录一次即可（学号密码已自动填好）。</div>
+      <details open>
+        <summary><b>支持哪些学校？</b><i>+</i></summary>
+        <div class="ans">目前支持广东工业大学、华南农业大学、广州大学。不同学校的字段与口径略有差异，取不到的数据会明确标出，不会编。</div>
       </details>
-
-      <details class="qa reveal">
-        <summary><span class="q">Q2</span>我的密码安全吗？
-          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="ans">密码<b>不写入服务器、不写日志</b>。为了让你下次登录不用重输，学号与密码保存在<b>你的设备本地</b>（明文）。这带来一个取舍：设备被他人使用时存在风险，所以请妥善保管设备，共享设备时记得退出登录。</div>
+      <details>
+        <summary><b>密码会被上传吗？</b><i>+</i></summary>
+        <div class="ans">不会。密码只保存在你的设备本地，用于登录学校教务系统；服务端不存储密码、不写日志。云端只临时保存加密后的门户登录凭证，最长 4 小时。</div>
       </details>
-
-      <details class="qa reveal">
-        <summary><span class="q">Q3</span>换了手机，数据还在吗？
-          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="ans">不在。教务数据<b>仅存本机</b>，换设备后需要在新设备上重新登录一次，数据会重新下载。</div>
+      <details>
+        <summary><b>数据别人能看到吗？</b><i>+</i></summary>
+        <div class="ans">课表、成绩、学籍这些明细只存在你的设备上，云端不留存。使用统计只记打开次数、日期、学校与学号姓名，不含任何课表或成绩内容，且按微信身份隔离。</div>
       </details>
-
-      <details class="qa reveal">
-        <summary><span class="q">Q4</span>退出登录后，我手动加的日程会没吗？
-          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="ans">不会。退出登录只清除教务数据，<b>你手动添加的日程会保留在本机</b>。同一台设备换人使用时，上一位同学的手动日程也会保留——请注意这一点。</div>
+      <details>
+        <summary><b>不联网能用吗？</b><i>+</i></summary>
+        <div class="ans">能。登录成功一次后，课表、成绩、考试都缓存在本机；之后再打开小程序，不联网也能看（首次登录与更新数据需要网络）。</div>
       </details>
-
-      <details class="qa reveal">
-        <summary><span class="q">Q5</span>为什么有的课显示的是「整学期默认」？
-          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="ans">当某一周教务教学日历没有记录时，课程详情会提示「该周无记录」，此时显示的是整学期默认信息，而不是本周实际安排——这是数据源本身的边界，不是显示错误。</div>
+      <details>
+        <summary><b>会不会影响学校教务系统？</b><i>+</i></summary>
+        <div class="ans">不会。只在你看数据时按需登录一次，不做批量抓取；异常时会直接告诉你原因（比如需要验证码、账号被临时冻结），而不是反复重试。</div>
       </details>
-
-      <details class="qa reveal">
-        <summary><span class="q">Q6</span>数据不准、或者登录失败怎么办？
-          <svg class="chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="ans">教务系统在选课、出成绩等高峰期可能不稳定，<b>登录失败不代表账号密码错误</b>，再点一次或稍后再试即可。数据与官方不一致时，请以学校官方为准，并通过小程序内「意见反馈」告诉我们。</div>
+      <details>
+        <summary><b>数据对不上怎么办？</b><i>+</i></summary>
+        <div class="ans">先以学校官方系统为准。若长期不一致，把科目、时间、差异通过「我的 → 关于 → 联系作者」反馈，方便定位是解析问题还是教务本身的数据。</div>
+      </details>
+      <details>
+        <summary><b>换手机 / 重装会丢吗？</b><i>+</i></summary>
+        <div class="ans">课表等明细存在本机，换设备需要重新登录一次取回（不会丢失教务数据本身）。同一个微信身份下的使用统计与隔离关系不变。</div>
       </details>
     </div>
   </div>
 </section>
 
-<!-- ================= 结尾 CTA ================= -->
-<section class="cta" id="download">
-  <div class="wrap cta-in">
-    <div class="reveal">
-      <span class="sec-num">05 — 开始使用</span>
-      <h2>打开微信，扫一下就能用</h2>
-      <p>也可以直接在微信里搜索小程序「<b>袁同学课表</b>」。第一次登录后，课表和成绩就到手了。</p>
-      <a class="btn btn-primary" href="#top">回到顶部</a>
-    </div>
-
-    <!-- ⚠️ 小程序码占位：拿到正式小程序码后，把下面 .box 整个替换为
-         <img src="qrcode.png" alt="袁同学课表 小程序码" style="width:100%;border-radius:16px">
-         并把 qrcode.png 放到本文件同一目录 -->
-    <div class="qr reveal" style="--d:120ms">
-      <div class="box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM20 14v3M17 20h3"/></svg>
-        <span>小程序码<br>上线后替换</span>
-      </div>
-      <b>袁同学课表</b>
-      <small>微信小程序 · 免安装</small>
-    </div>
-  </div>
+<!-- ================= CTA ================= -->
+<section class="cta">
+  <h2><span class="line-mask"><span>课表这件事，</span></span><span class="line-mask"><span class="outline">值得做好看</span></span></h2>
+  <p>微信里搜索「袁同学课表」，或扫描下方小程序码。第一次打开不用登录，先看看示例。</p>
+  <div class="qr" id="qr">小程序码<br>（上线后替换）</div>
+  <div class="cta-ver">VERSION 26.12.07</div>
 </section>
+
+</main>
 
 <!-- ================= 页脚 ================= -->
 <footer class="foot">
-  <div class="wrap">
-    <div class="foot-top">
-      <div>
-        <div class="brand">
-          <span class="brand-mark">
-            <svg viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
-              <rect x="6" y="7" width="8" height="4.6" rx="1.6"/>
-              <rect x="18" y="7" width="8" height="4.6" rx="1.6"/>
-              <rect x="6" y="13.7" width="20" height="4.6" rx="1.6"/>
-              <rect x="6" y="20.4" width="12" height="4.6" rx="1.6"/>
-            </svg>
-          </span>
-          <span class="brand-txt"><b>袁同学课表</b><span>GDUT CAMPUS</span></span>
-        </div>
-        <p>面向广东工业大学同学的校园工具。课表、成绩、考试安排一站式查询，数据只存本机。</p>
-      </div>
-
-      <div>
-        <h4>产品</h4>
-        <ul>
-          <li><a href="#features">功能介绍</a></li>
-          <li><a href="#how">使用方式</a></li>
-          <li><a href="#privacy">隐私与安全</a></li>
-          <li><a href="#faq">常见问题</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h4>协议与说明</h4>
-        <ul>
-          <li><button type="button" data-modal="m-agreement">用户协议</button></li>
-          <li><button type="button" data-modal="m-privacy">隐私政策</button></li>
-          <li><button type="button" data-modal="m-disclaimer">免责声明</button></li>
-          <li><a href="#download">获取小程序</a></li>
-        </ul>
-      </div>
+  <div class="foot-in">
+    <div class="foot-brand">
+      <b>袁同学课表</b>
+      <span>Campus Tool · Vol.26 No.12</span>
     </div>
-
-    <div class="foot-bot">
-      <span>© <span id="year">2026</span> 袁同学课表 · 校园生活工具，与广东工业大学无隶属关系</span>
-      <span class="tag"><i></i>v2.0.1 · 数据来自学校教务系统</span>
+    <div class="foot-links">
+      <button type="button" data-modal="m-agreement">用户协议</button>
+      <button type="button" data-modal="m-privacy">隐私政策</button>
+      <button type="button" data-modal="m-disclaimer">免责声明</button>
+      <a href="#hero">回到顶部</a>
+    </div>
+    <div class="foot-legal">
+      <span>© <span id="year">2026</span> 袁同学课表 · 一个学生利用课余时间做的校园工具</span>
+      <span>与任何学校及其官方机构均无隶属或合作关系</span>
     </div>
   </div>
 </footer>
 
-<!-- ================= 协议弹窗 ================= -->
+
+<!-- ================= 协议弹窗（要点版） ================= -->
 <div class="modal" id="m-agreement" role="dialog" aria-modal="true" aria-labelledby="t-agreement">
   <div class="modal-bg" data-close></div>
   <div class="modal-box">
     <div class="modal-head">
       <h3 id="t-agreement">用户协议</h3>
       <button class="x" type="button" data-close aria-label="关闭">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="modal-body">
-      <p class="meta">版本 v1.2 · 适用范围：袁同学课表微信小程序全部用户。完整条款以小程序内展示为准。</p>
+      <p class="meta">版本 v1.3 · 完整条款以小程序内展示为准</p>
       <h4>1. 服务说明</h4>
-      <p>袁同学课表是一个面向广东工业大学同学的<b>校园生活工具</b>，提供课表查询、成绩查询、考试安排、考级成绩、学业预警、学期注册、培养方案、学籍卡片、上课任务等教务信息查询，以及意见反馈等功能。</p>
-      <p>课表、成绩、考试安排、学籍、培养方案等数据<b>来源于学校教务系统</b>，由用户主动输入学号密码后经本小程序服务器代为获取并展示。本小程序与广东工业大学官方<b>无任何隶属或合作关系</b>。</p>
+      <p>袁同学课表是一个面向高校同学的<b>校园生活工具</b>，支持接入多所学校的教务系统，提供课表、成绩、考试安排、考级成绩、学业预警、学期注册、培养方案、学籍卡片、上课任务等信息查询。</p>
+      <p>数据<b>来源于你所在学校的教务系统</b>，由你主动输入学号密码后获取并展示。本小程序与任何学校及其官方机构<b>均无任何隶属或合作关系</b>。</p>
       <h4>2. 账号与数据</h4>
-      <p>用户使用「登录教务账号」功能时需输入学号与密码。密码不写入服务器/云数据库、不写入日志；为便于下次登录，会保存在<b>你的设备本地</b>（请妥善保管你的设备，共享设备时请注意退出登录）。</p>
-      <p>教务会话（登录凭证）加密保存在服务器，有效期 <b>7 天</b>，到期后需重新输入学号密码。</p>
-      <p>学籍卡片等展示类功能仅展示必要信息；身份证号、考生号、联系电话、银行账号等敏感信息不采集、不存储、不展示（见《隐私政策》）。</p>
+      <p>本小程序<b>没有账号系统</b>，不需要注册或登录账号。教务密码不写入服务器、不写入云数据库、不写入日志；为便于下次登录，保存在<b>你的设备本地</b>（共享设备时请删除课表或清除本机数据）。</p>
+      <p>为减少重复登录，云端会临时保存<b>加密后的门户登录凭证</b>：60 分钟滚动、最长 4 小时；更新数据或删除课表时清除。</p>
+      <p>学籍等展示功能只展示必要字段；身份证号、考生号、联系电话、银行账号等敏感信息<b>不采集、不存储、不展示</b>。</p>
       <h4>3. 用户行为规范</h4>
-      <p>禁止利用本小程序抓取接口进行批量访问、恶意刷数据等影响学校教务系统正常运行的任何操作。</p>
+      <p>禁止利用本小程序进行批量访问、恶意刷数据等影响学校教务系统正常运行的操作。</p>
       <h4>4. 数据时效与免责</h4>
-      <p>教务系统数据以学校官方发布为准。因学校系统改版、维护、网络波动等原因导致的数据延迟、缺失或错误，本小程序不承担责任，但会尽力及时修复。</p>
-      <p>成绩、课表、学籍、培养方案等信息仅供参考，<b>最终以学校教务系统的官方记录为准</b>；涉及学业的重要操作请以官方通知为准。本小程序按「现状」提供服务，不承诺服务不会中断或绝对准确。</p>
+      <p>教务数据以学校官方发布为准。因学校系统改版、维护、网络波动导致的数据延迟、缺失或错误，本小程序不承担责任，但会尽力及时修复。</p>
+      <p>成绩、课表、学籍、培养方案等信息仅供参考，<b>最终以学校教务系统的官方记录为准</b>；涉及学业的重要操作请以官方通知为准。</p>
       <h4>5. 协议变更与联系我们</h4>
-      <p>本协议可能随功能发展更新，重大变更将在小程序内公告，继续使用即视为同意更新后的协议。如有疑问或建议，请通过小程序内「意见反馈」功能联系我们。</p>
+      <p>本协议可能随功能发展更新，重大变更将在小程序内公告，继续使用即视为同意更新后的协议。疑问或建议请通过小程序内「我的 → 关于 → 联系作者」反馈。</p>
     </div>
   </div>
 </div>
@@ -1391,35 +1263,35 @@ img{max-width:100%;display:block}
     <div class="modal-head">
       <h3 id="t-privacy">隐私政策</h3>
       <button class="x" type="button" data-close aria-label="关闭">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="modal-body">
-      <p class="meta">版本 v1.1 · 完整条款以小程序内展示为准。</p>
+      <p class="meta">版本 v1.3 · 无账号系统 · 门户凭证短存 · 完整条款以小程序内展示为准</p>
       <h4>1. 我们收集哪些信息</h4>
-      <p><b>微信 openid：</b>识别用户身份、做数据隔离（每个人只能看自己的数据），存于云数据库。</p>
-      <p><b>学号与教务密码：</b>用于登录学校教务系统获取教务数据。登录成功后保存于<b>你的设备本地</b>（供下次登录预填），<b>不写入服务器、不写日志</b>。</p>
-      <p><b>教务会话凭证：</b>用于 7 天内免重复登录，AES-256-GCM 加密存储，7 天自动过期。</p>
-      <p><b>教务查询数据（课表/成绩/考试/考级成绩/学业预警/学期注册/培养方案/上课任务等）：</b>在你的设备上按需展示，缓存于云数据库，仅本人 openid 可读，短时自动过期。</p>
-      <p><b>学籍卡片信息：</b>仅展示学号、姓名、院系、专业、班级、年级、校区、性别、民族等必要字段，缓存于云数据库，仅本人 openid 可读，短时自动过期。</p>
-      <p><b>反馈内容 / 联系方式：</b>用于处理你的意见并答复你（联系方式选填）。</p>
-      <p>特别说明：学籍卡片中的<b>身份证号、考生号、联系电话、家庭电话、银行账号、出生日期、父母及监护人证件号</b>等敏感信息，本小程序<b>不采集、不存储、不展示</b>。</p>
+      <table>
+        <tr><th>信息</th><th>用途与存储</th></tr>
+        <tr><td>微信 openid</td><td>识别身份、做数据隔离；存于云数据库明文</td></tr>
+        <tr><td>学号与姓名</td><td>登录教务、管理端识别；登录成功时随绑定上报一次，同时保存在你的设备本地供下次预填</td></tr>
+        <tr><td>教务密码</td><td>仅用于登录学校教务系统；<b>只保存在你的设备本地</b>，不写入服务器、不写日志</td></tr>
+        <tr><td>门户登录凭证</td><td>减少重复登录；<b>AES-256-GCM 加密，60 分钟滚动、最长 4 小时</b>，更新/删除时清除</td></tr>
+        <tr><td>教务明细（课表 / 成绩 / 考试 / 学籍等）</td><td><b>只存储于你的设备本地</b>，云端不保留这些明细</td></tr>
+        <tr><td>使用统计</td><td>打开次数等运营统计（openid + 日期 + 次数 + 学校 + 学号 + 姓名），<b>不含课表或成绩内容</b></td></tr>
+      </table>
+      <p>特别说明：学籍卡片中的身份证号、考生号、联系电话、家庭电话、银行账号、出生日期、父母及监护人证件号等敏感信息，<b>不采集、不存储、不展示</b>。</p>
       <h4>2. 我们如何保护你的信息</h4>
-      <p><b>密码仅在设备本地保存：</b>不写入数据库、不写入日志、不发送给任何第三方；为便于下次登录会保存在你的设备本地（明文本地存储），请妥善保管设备、共享设备时注意退出登录。</p>
       <p><b>传输加密：</b>与教务系统、云函数的通信均使用 HTTPS。</p>
       <p><b>访问控制：</b>云数据库按 openid 隔离，任何用户只能读取自己的数据。</p>
-      <p><b>最小化原则：</b>只收集提供服务所必需的最少信息；学籍等展示功能只提取必要字段，敏感字段在服务器端即行丢弃。</p>
-      <p><b>缓存期限最短化：</b>所有教务查询缓存均设 12 小时至 1 天的短有效期，到期自动清除，不长期保留个人数据。</p>
+      <p><b>最小化原则：</b>只收集提供服务所必需的最少信息；敏感字段在服务端即行丢弃。</p>
+      <p><b>缓存期限最短化：</b>云端只保留加密的门户登录凭证（最长 4 小时）与使用统计；教务明细不在云端长期保留。</p>
       <h4>3. 数据共享与披露</h4>
-      <p>我们<b>不会</b>出售、出租或向第三方提供你的个人信息，除非：获得你的明确同意；法律法规要求（如公安、司法机关依法调取）；为保障本小程序安全运营所必需（如应对攻击）。</p>
+      <p>我们<b>不会</b>出售、出租或向第三方提供你的个人信息，除非获得明确同意、法律法规要求（如公安或司法机关依法调取），或为保障安全运营所必需（如应对攻击）。</p>
       <h4>4. 数据保留期限</h4>
-      <p>教务会话 7 天过期自动删除；课表缓存 1 天自动过期；成绩/考试/学业预警/上课任务缓存 12 小时自动过期；考级成绩/学期注册/培养方案/学籍缓存 1 天自动过期；反馈保留至你要求删除或合理运维期限后清理。</p>
+      <p>门户登录凭证：60 分钟滚动续期、最长 4 小时；删除课表或更新数据时清除。<br>本机课表 / 成绩 / 学籍等：保存在你的设备，直到删除该课表或卸载小程序。<br>使用统计：保留至删除请求或合理运维期限后清理。</p>
       <h4>5. 你的权利</h4>
-      <p>你可以在小程序内随时解绑教务账号（删除会话与相关缓存），可联系我们对反馈数据进行删除。未成年人使用本小程序应在监护人指导下进行。</p>
-      <h4>6. 订阅消息</h4>
-      <p>该功能已移除，当前小程序不启用订阅消息，不因此收集任何数据。</p>
-      <h4>7. 政策更新与联系方式</h4>
-      <p>本政策可能更新，重大变更将显著提示，继续使用即视为同意更新后的政策。可通过小程序内「意见反馈」功能联系我们处理隐私相关事宜。</p>
+      <p>本小程序没有账号系统。你可以在「课表管理」删除某份课表，删除会清除该课表在本机的全部数据；也可联系我们删除使用统计。未成年人使用应在监护人指导下进行。</p>
+      <h4>6. 政策更新与联系方式</h4>
+      <p>本政策可能更新，重大变更将显著提示，继续使用即视为同意更新后的政策。可通过小程序内「我的 → 关于 → 联系作者」处理隐私相关事宜。</p>
     </div>
   </div>
 </div>
@@ -1430,19 +1302,19 @@ img{max-width:100%;display:block}
     <div class="modal-head">
       <h3 id="t-disclaimer">免责声明</h3>
       <button class="x" type="button" data-close aria-label="关闭">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="modal-body">
-      <p class="meta">版本 v1.2 · 完整条款以小程序内展示为准。</p>
+      <p class="meta">版本 v1.2 · 完整条款以小程序内展示为准</p>
       <p><b>重要提示：请在使用前阅读以下声明。</b></p>
-      <p>袁同学课表是<b>第三方开发者个人制作的校园生活工具</b>，与广东工业大学<b>无任何隶属、合作或授权关系</b>。广工校徽、校名及相关标识仅用于功能描述，不代表学校官方立场。</p>
+      <p>袁同学课表是<b>第三方开发者个人制作的校园生活工具</b>，与任何学校及其官方机构<b>无任何隶属、合作或授权关系</b>。校徽、校名及相关标识仅用于功能描述，不代表学校官方立场。</p>
       <h4>数据来源说明</h4>
-      <p>本小程序展示的课表、成绩、考试安排、学籍、培养方案、上课任务等数据，均来自学校教务系统，由用户自行输入学号密码后获取。<b>数据仅供参考</b>，可能与学校官方系统存在时差、缺失或解析误差。</p>
+      <p>课表、成绩、考试安排、学籍、培养方案、上课任务等数据均来自学校教务系统，由你自行输入学号密码后获取。<b>数据仅供参考</b>，可能与学校官方系统存在时差、缺失或解析误差。</p>
       <h4>郑重建议</h4>
       <p>1. 涉及学业的关键信息（选课、考试时间地点、成绩、学籍、培养方案等），<b>一律以学校官方渠道</b>（教务处官网、企业微信、辅导员通知等）为准。</p>
-      <p>2. 如发现本小程序展示数据与官方不符，请以官方为准，并通过意见反馈告知我们修正。</p>
-      <p>3. 请勿在本小程序内输入除广工教务系统外的任何其他平台账号密码。</p>
+      <p>2. 如发现展示数据与官方不符，请以官方为准，并通过意见反馈告知我们修正。</p>
+      <p>3. 请勿在本小程序内输入除本校教务系统外的任何其他平台账号密码。</p>
       <h4>免责承诺</h4>
       <p>因学校系统改版、维护、网络故障等不可控因素导致的数据错误或服务中断，本小程序不承担由此产生的直接或间接损失。因用户自身原因（如泄露账号密码、误操作）产生的后果，由用户自行承担。</p>
       <p><b>使用本小程序即表示你已阅读并同意以上声明。</b></p>
@@ -1450,259 +1322,256 @@ img{max-width:100%;display:block}
   </div>
 </div>
 
+<style>
+/* 没有 GSAP 时：横向卡片改成网格，保证内容可读 */
+.pin-track.no-pin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));width:auto;gap:clamp(14px,1.6vw,24px)}
+.pin-hint.hide{display:none}
+</style>
+
 <script>
 (function () {
   'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var docEl = document.documentElement;
 
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 标题遮罩动画的触发（不依赖外部库） */
+  window.addEventListener('load', function () { document.body.classList.add('loaded'); });
+  setTimeout(function () { document.body.classList.add('loaded'); }, 700);
 
-  /* ---------- 年份 ---------- */
-  document.getElementById('year').textContent = new Date().getFullYear();
-
-  /* ---------- 导航：滚动状态 ---------- */
-  var nav = document.getElementById('nav');
-  var links = Array.prototype.slice.call(document.querySelectorAll('#navLinks a'));
-  var sections = links
-    .map(function (a) { return document.querySelector(a.getAttribute('href')); })
-    .filter(Boolean);
-
-  function onScroll() {
-    var y = window.scrollY || document.documentElement.scrollTop;
-    nav.classList.toggle('solid', y > 12);
-
-    var active = null;
-    var probe = y + window.innerHeight * 0.34;
-    sections.forEach(function (sec) {
-      if (sec.offsetTop <= probe) active = sec;
-    });
-    links.forEach(function (a) {
-      a.classList.toggle('active', !!active && a.getAttribute('href') === '#' + active.id);
-    });
-  }
-  var ticking = false;
-  window.addEventListener('scroll', function () {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () { onScroll(); ticking = false; });
-  }, { passive: true });
-  onScroll();
-
-  /* ---------- 移动端抽屉 ---------- */
-  var toggle = document.getElementById('navToggle');
-  var drawer = document.getElementById('drawer');
-  function closeDrawer() {
-    drawer.classList.remove('on');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-  toggle.addEventListener('click', function () {
-    var open = drawer.classList.toggle('on');
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  drawer.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') closeDrawer();
-  });
-
-  /* ---------- 滚动入场 ---------- */
-  var reveals = document.querySelectorAll('.reveal');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add('in');
-          io.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveals.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---------- 手机仿真：时间线 / 周程 切换 ---------- */
-  var viewTimeline = document.getElementById('viewTimeline');
-  var viewTimetable = document.getElementById('viewTimetable');
-  var tabTimeline = document.getElementById('tabTimeline');
-  var tabTimetable = document.getElementById('tabTimetable');
-  var mpTitle = document.getElementById('mpTitle');
-  var capA = document.getElementById('capA');
-  var capB = document.getElementById('capB');
-  var ttBuilt = false;
-
-  function setView(which) {
-    var isTt = which === 'tt';
-    viewTimeline.classList.toggle('on', !isTt);
-    viewTimetable.classList.toggle('on', isTt);
-    tabTimeline.classList.toggle('on', !isTt);
-    tabTimetable.classList.toggle('on', isTt);
-    mpTitle.textContent = isTt ? '周程' : '时间线';
-    capA.textContent = isTt ? '第 11 周' : '今天';
-    capB.textContent = isTt ? '5 列' : '第 11 周';
-    capA.style.background = 'var(--mint-wash)';
-    capA.style.color = 'var(--mint-dark)';
-    capB.className = 'off';
-    if (isTt && !ttBuilt) { buildTimetable(); ttBuilt = true; }
-  }
-  tabTimeline.addEventListener('click', function () { setView('tl'); });
-  tabTimetable.addEventListener('click', function () { setView('tt'); });
-
-  /* 窗口尺寸变化（如手机端 .tt 变矮）时按新高度重排 */
-  var rt = null;
-  window.addEventListener('resize', function () {
-    if (!ttBuilt) return;
-    clearTimeout(rt);
-    rt = setTimeout(buildTimetable, 160);
-  });
-
-  /* ---------- 周程网格：真实时间轴 08:00–22:00 ---------- */
-  var TT_START = 8, TT_END = 22;
-  var PX_PER_H = 33;                    /* 建表时按网格实际高度重算，适配手机 */
-
-  function h(v) { return (v - TT_START) * PX_PER_H; }
-
-  /* 课程：[星期(1=周一), 开始小时, 结束小时, 名称, 地点, 样式] */
-  var COURSES = [
-    [1, 8.5, 10.0, '高等数学', '教1-208', ''],
-    [1, 14.6667, 16.1667, '大学物理', '教3-101', 'b'],
-    [2, 9.3333, 10.8333, '线性代数', '教5-210', 'c'],
-    [2, 15.5, 17.0, '程序设计基础', '实验楼 A302', 'd'],
-    [3, 8.5, 10.0, '大学英语', '教1-208', 'c'],
-    [3, 13.8333, 15.3333, '数据结构', '教2-415', ''],
-    [3, 19.3333, 20.8333, '思政实践', '教1-201', 'e'],
-    [4, 10.4167, 11.9167, '概率论', '教5-302', 'd'],
-    [5, 9.3333, 10.8333, '计算机网络', '教4-108', 'b'],
-    [5, 16.5, 18.0, '数据库原理', '教2-306', 'c']
-  ];
-
-  function buildTimetable() {
-    var grid = document.getElementById('ttGrid');
-    var axis = document.getElementById('ttAxis');
-    var cols = {};
-
-    /* 按网格实际高度换算像素/小时，保证手机端也不溢出 */
-    var box = grid.getBoundingClientRect();
-    if (box.height > 40) PX_PER_H = box.height / (TT_END - TT_START);
-
-    grid.querySelectorAll('.col').forEach(function (c) { cols[c.dataset.day] = c; });
-    grid.querySelectorAll('.col > *').forEach(function (n) { n.remove(); });
-    axis.innerHTML = '';
-
-    /* 左侧刻度 + 各列整点横线（首末两条贴边，避免被裁切） */
-    for (var t = TT_START; t <= TT_END; t++) {
-      var y = h(t);
-      var lab = document.createElement('span');
-      lab.textContent = t + ':00';
-      lab.style.top = y + 'px';
-      if (t === TT_START) lab.style.transform = 'translateY(0)';
-      else if (t === TT_END) lab.style.transform = 'translateY(-100%)';
-      axis.appendChild(lab);
-
-      Object.keys(cols).forEach(function (k) {
-        var line = document.createElement('div');
-        line.className = 'hline';
-        line.style.top = y + 'px';
-        cols[k].appendChild(line);
-      });
-    }
-
-    /* 课程块 */
-    COURSES.forEach(function (c) {
-      var col = cols[c[0]];
-      if (!col) return;
-      var el = document.createElement('div');
-      el.className = 'block ' + c[5];
-      el.style.top = h(c[1]) + 'px';
-      el.style.height = (h(c[2]) - h(c[1]) - 2) + 'px';
-      el.innerHTML = c[3] + '<i>' + c[4] + '</i>';
-      col.appendChild(el);
-    });
-
-    /* 红色实时线（约 11:30） */
-    document.getElementById('ttNow').style.top = h(11.5) + 'px';
-  }
-
-  /* ---------- 功能卡里的小型课表插画 ---------- */
-  (function miniTT() {
-    var axis = document.getElementById('miniAxis');
-    var grid = document.getElementById('miniTT');
-    var H = 158, S = 8, E = 22, pxh = H / (E - S);
-    function y(v) { return (v - S) * pxh; }
-
-    for (var t = S; t <= E; t += 2) {
-      var lab = document.createElement('span');
-      lab.textContent = t + ':00';
-      lab.style.top = y(t) + 'px';
-      if (t === S) lab.style.transform = 'translateY(0)';
-      else if (t === E) lab.style.transform = 'translateY(-100%)';
-      axis.appendChild(lab);
-    }
-    var cols = grid.querySelectorAll('.c');
-    for (var t2 = S; t2 <= E; t2++) {
-      cols.forEach(function (col) {
-        var line = document.createElement('div');
-        line.className = 'h';
-        line.style.top = y(t2) + 'px';
-        col.appendChild(line);
-      });
-    }
-    /* 少量彩色块，示意「同课同色」 */
-    var blobs = [
-      [0, 8.5, 10, '#3b82f6'], [0, 14.7, 16.2, '#3b82f6'],
-      [1, 9.3, 10.8, '#10b981'], [1, 15.5, 17, '#8b5cf6'],
-      [2, 8.5, 10, '#f59e0b'], [2, 13.8, 15.3, '#3b82f6'],
-      [3, 10.4, 11.9, '#8b5cf6'], [4, 9.3, 10.8, '#10b981']
-    ];
-    blobs.forEach(function (b) {
-      var el = document.createElement('div');
-      el.className = 'blk';
-      el.style.top = y(b[1]) + 'px';
-      el.style.height = (y(b[2]) - y(b[1])) + 'px';
-      el.style.background = b[3] + '2e';
-      el.style.borderLeftColor = b[3];
-      cols[b[0]].appendChild(el);
-    });
-  })();
+  var y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear();
 
   /* ---------- 协议弹窗 ---------- */
-  var lastFocus = null;
+  var modals = [].slice.call(document.querySelectorAll('.modal'));
+  function closeAll() { modals.forEach(function (m) { m.classList.remove('on'); }); document.body.style.overflow = ''; }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var op = t.closest ? t.closest('[data-modal]') : null;
+    if (op) {
+      var m = document.getElementById(op.getAttribute('data-modal'));
+      if (m) { closeAll(); m.classList.add('on'); document.body.style.overflow = 'hidden'; }
+      return;
+    }
+    if (t.closest && t.closest('[data-close]')) closeAll();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
 
-  function openModal(id) {
-    var m = document.getElementById(id);
-    if (!m) return;
-    lastFocus = document.activeElement;
-    m.classList.add('on');
-    document.body.style.overflow = 'hidden';
-    var x = m.querySelector('.x');
-    if (x) x.focus();
+  /* ---------- 进度条 + 顶栏 ---------- */
+  var bar = document.getElementById('progress');
+  var top = document.getElementById('top');
+  function onScroll() {
+    var max = docEl.scrollHeight - docEl.clientHeight;
+    if (bar) bar.style.width = ((max > 0 ? docEl.scrollTop / max : 0) * 100).toFixed(2) + '%';
+    if (top) top.classList.toggle('solid', docEl.scrollTop > 40);
   }
-  function closeModal() {
-    var open = document.querySelector('.modal.on');
-    if (!open) return;
-    open.classList.remove('on');
-    document.body.style.overflow = '';
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 自定义光标 ---------- */
+  var cur = document.getElementById('cursor');
+  if (cur && !reduce && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    var cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
+    cur.classList.add('on');
+    addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function loop() {
+      cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18;
+      cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+      requestAnimationFrame(loop);
+    })();
+    document.querySelectorAll('a, button, .pin-card, .card-ev, summary, .toc, .qr').forEach(function (el) {
+      el.addEventListener('mouseenter', function () { cur.classList.add('big'); });
+      el.addEventListener('mouseleave', function () { cur.classList.remove('big'); });
+    });
   }
 
-  document.querySelectorAll('[data-modal]').forEach(function (btn) {
-    btn.addEventListener('click', function () { openModal(btn.dataset.modal); });
-  });
-  document.querySelectorAll('.modal').forEach(function (m) {
-    m.addEventListener('click', function (e) {
-      if (e.target.hasAttribute('data-close')) closeModal();
-    });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeModal(); closeDrawer(); }
+  /* ---------- 手机：时间线 / 周程 ---------- */
+  var vTl = document.getElementById('viewTimeline');
+  var vTt = document.getElementById('viewTimetable');
+  var mpTitle = document.getElementById('mpTitle');
+  var tabTl = document.getElementById('tabTimeline');
+  var tabTt = document.getElementById('tabTimetable');
+  function on(el, v) { if (el) el.classList[v ? 'add' : 'remove']('on'); }
+  function pick(which) {
+    var isTl = which === 'tl';
+    if (vTl) vTl.hidden = !isTl;
+    if (vTt) vTt.hidden = isTl;
+    on(tabTl, isTl); on(tabTt, !isTl);
+  }
+  if (tabTl) tabTl.addEventListener('click', function () { pick('tl'); });
+  if (tabTt) tabTt.addEventListener('click', function () { pick('tt'); });
+
+  /* ---------- 数字计数 ---------- */
+  [].slice.call(document.querySelectorAll('[data-count]')).forEach(function (el) {
+    var target = Number(el.getAttribute('data-count')) || 0;
+    if (!target || reduce || !('IntersectionObserver' in window)) { el.textContent = String(target); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var t0 = null;
+        (function step(ts) {
+          if (t0 === null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / 1200);
+          el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(step);
+        })(performance.now());
+      });
+    }, { threshold: .6 });
+    io.observe(el);
   });
 
-  /* ---------- FAQ：手风琴（一次只开一个） ---------- */
-  var qas = document.querySelectorAll('.qa');
-  qas.forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (!d.open) return;
-      qas.forEach(function (o) { if (o !== d) o.open = false; });
+  /* ---------- 入场（交点观察，默认可见） ---------- */
+  var els = [].slice.call(document.querySelectorAll('.rv'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('in');
+        io2.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: .04 });
+    els.forEach(function (el) { io2.observe(el); });
+  }
+  setTimeout(function () { els.forEach(function (el) { el.classList.add('in'); }); }, 4500);
+
+  /* ---------- GSAP 增强（横向 pin / 3D / 折线 / 视差） ---------- */
+  var CDN = [
+    'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js',
+    'https://unpkg.com/gsap@3.12.5/dist/gsap.min.js',
+    'https://cdn.bootcdn.net/ajax/libs/gsap/3.12.5/gsap.min.js'
+  ];
+  var ST = [
+    'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js',
+    'https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js',
+    'https://cdn.bootcdn.net/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js'
+  ];
+  function load(list, i, done) {
+    if (i >= list.length) { done(false); return; }
+    var s = document.createElement('script');
+    s.src = list[i]; s.async = true;
+    s.onload = function () { done(true); };
+    s.onerror = function () { load(list, i + 1, done); };
+    document.head.appendChild(s);
+  }
+  function fallbackPin() {
+    var track = document.getElementById('pinTrack');
+    var hint = document.querySelector('.pin-hint');
+    if (track) track.classList.add('no-pin');
+    if (hint) hint.classList.add('hide');
+  }
+  function enhance() {
+    if (!window.gsap || !window.ScrollTrigger || reduce) { fallbackPin(); return; }
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* 首屏：标题三行反向错位视差 */
+    gsap.to('.hero-title .l1', { xPercent: -7, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-title .l2', { xPercent: 5, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-title .l3', { xPercent: -3, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    /* 手机：滚动时转正 + 上浮 */
+    var phone = document.querySelector('.phone');
+    if (phone) {
+      gsap.to(phone, {
+        rotateY: -6, rotateX: 2, rotateZ: 0, y: -60, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 }
+      });
+    }
+
+    /* 横向 pin：功能卡片随滚动横移 */
+    var wrap = document.getElementById('pinWrap');
+    var track = document.getElementById('pinTrack');
+    if (wrap && track) {
+      var dist = Math.max(0, Math.round((track.scrollWidth - window.innerWidth + 80) * 0.78));
+      if (dist > 40) {
+        gsap.to(track, {
+          x: -dist, ease: 'none',
+          scrollTrigger: {
+            trigger: wrap, start: 'top 90px', end: '+=' + dist,
+            scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true
+          }
+        });
+      } else {
+        fallbackPin();
+      }
+    }
+
+    /* 折线描边生长 */
+    var line = document.querySelector('#ch02 .line');
+    if (line && line.getTotalLength) {
+      var len = line.getTotalLength();
+      gsap.set('#pts circle', { transformOrigin: '50% 50%', scale: 0, opacity: 0 });
+      gsap.set(line, { strokeDasharray: len, strokeDashoffset: len });
+      gsap.to(line, {
+        strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut',
+        scrollTrigger: { trigger: '#ch02', start: 'top 70%' },
+        onComplete: function () {
+          gsap.to('#pts circle', { scale: 1, opacity: 1, duration: .45, stagger: .07, ease: 'back.out(2)' });
+        }
+      });
+    }
+
+    /* 章节标题轻微上移视差 */
+    gsap.utils.toArray('.ch-title, .safe-lead').forEach(function (el) {
+      gsap.fromTo(el, { y: 40 }, {
+        y: 0, ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 55%', scrub: true }
+      });
     });
+  }
+  load(CDN, 0, function (ok) {
+    if (!ok) { fallbackPin(); return; }
+    load(ST, 0, function (ok2) { if (ok2 && window.gsap) enhance(); else fallbackPin(); });
   });
 })();
+  /* ---------- 3D 倾斜（鼠标跟随） ---------- */
+  [].slice.call(document.querySelectorAll('[data-tilt]')).forEach(function (el) {
+    if (reduce || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    el.addEventListener('mousemove', function (e) {
+      var r = el.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--ry', (px * 13).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', (-py * 10).toFixed(2) + 'deg');
+    });
+    el.addEventListener('mouseleave', function () {
+      el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg');
+    });
+  });
+  /* ---------- 滚动 3D：章节翻转 + 卡片 Z 轴分层 ---------- */
+  function enhance3d() {
+    if (!window.gsap || !window.ScrollTrigger || reduce) return;
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.ch').forEach(function (sec) {
+      if (sec.id === 'ch03') return; // 横向 pin 的章节不做整块翻转，避免与 pin 打架
+      gsap.fromTo(sec, { rotateX: 4.5, transformPerspective: 1400, transformOrigin: 'center top', opacity: .82 }, {
+        rotateX: 0, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 58%', scrub: true }
+      });
+    });
+    gsap.utils.toArray('.sim, .pin-card').forEach(function (el) {
+      gsap.fromTo(el, { z: -70, rotateY: -3 }, {
+        z: 0, rotateY: 0, ease: 'power2.out', duration: 1.1,
+        transformPerspective: 1100,
+        scrollTrigger: { trigger: el, start: 'top 92%' }
+      });
+    });
+    // 首屏手机随滚动再补一点 Z 位移，强化纵深
+    var ph = document.querySelector('.phone');
+    if (ph) {
+      gsap.to(ph, {
+        z: 90, ease: 'none', transformPerspective: 1600,
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 }
+      });
+    }
+  }
+  // 与主 enhance 共用同一个 GSAP 加载回调：这里直接监听 script 就绪后执行
+  (function waitGsap(n) {
+    if (window.gsap && window.ScrollTrigger) { enhance3d(); return; }
+    if (n > 40) return;
+    setTimeout(function () { waitGsap(n + 1); }, 250);
+  })(0);
 </script>
 </body>
 </html>
