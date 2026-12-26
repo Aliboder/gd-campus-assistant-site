@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1080" fill="none" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="glass">
+      <stop offset=".48" stop-color="#e5f7ff" stop-opacity="0"/>
+      <stop offset=".65" stop-color="#c5e4ff" stop-opacity=".44"/>
+      <stop offset=".74" stop-color="#78c0ff" stop-opacity=".46"/>
+      <stop offset=".83" stop-color="#eafaff" stop-opacity=".82"/>
+      <stop offset=".837" stop-color="#fff"/>
+      <stop offset=".845" stop-color="#d2edff"/>
+      <stop offset=".877" stop-color="#68bbff"/>
+      <stop offset=".934" stop-color="#2a6cff"/>
+      <stop offset=".973" stop-color="#0044e2"/>
+      <stop offset=".989" stop-color="#368bff"/>
+      <stop offset=".996" stop-color="#cdfaff"/>
+      <stop offset="1" stop-color="#6abaff" stop-opacity=".2"/>
+    </radialGradient>
+    <radialGradient id="lens">
+      <stop offset=".7" stop-color="#5fb9ff" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#64a3ff" stop-opacity=".2"/>
+      <stop offset=".86" stop-color="#5294fd" stop-opacity=".72"/>
+      <stop offset=".91" stop-color="#9cd8fe"/>
+      <stop offset=".977" stop-color="#f1ffff"/>
+      <stop offset=".986" stop-color="#bbe4ff"/>
+      <stop offset=".995" stop-color="#fff"/>
+      <stop offset="1" stop-color="#67bfff" stop-opacity=".5"/>
+    </radialGradient>
+    <radialGradient id="flare">
+      <stop stop-color="white"/><stop offset=".24" stop-color="#d6f9ff" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#d8f2ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="veil" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".28" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset=".64" stop-color="white"/>
+    </linearGradient>
+    <mask id="lower">
+      <rect width="1800" height="1080" fill="url(#veil)"/>
+    </mask>
+  </defs>
+  <g mask="url(#lower)">
+    <ellipse cx="1120" cy="1540" rx="1490" ry="1030" transform="rotate(-18 1120 1540)" fill="url(#lens)"/>
+    <g transform="translate(810 1520) rotate(16)">
+      <ellipse rx="1530" ry="1060" fill="url(#glass)"/>
+      <ellipse rx="1510" ry="1049" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <ellipse rx="1462" ry="1014" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+    </g>
+    <g transform="translate(1090 1494) rotate(-21)">
+      <ellipse rx="1456" ry="992" fill="url(#glass)"/>
+      <ellipse rx="1422" ry="973" stroke="#dcfaff" stroke-width="3" opacity=".6"/>
+      <ellipse rx="1384" ry="939" stroke="#fff" stroke-width="1.5" opacity=".6"/>
+      <ellipse rx="1204" ry="814" stroke="#f6feff" stroke-width="5" opacity=".9"/>
+    </g>
+    <ellipse cx="870" cy="1840" rx="1480" ry="1000" transform="rotate(-16 870 1840)" fill="url(#lens)"/>
+    <ellipse cx="194" cy="592" rx="345" ry="94" transform="rotate(-8 194 592)" fill="url(#flare)"/>
+    <ellipse cx="1595" cy="483" rx="404" ry="92" transform="rotate(12 1595 483)" fill="url(#flare)"/>
+  </g>
+</svg>
